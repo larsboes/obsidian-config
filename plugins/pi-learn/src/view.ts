@@ -11,7 +11,7 @@ import { parsePath, pathGraph, progress, resumePoint, sittingPrompt, type Kind, 
 import { curationNeighbors, isCuratableNote, isLearningNote, isLearningPath, learningPaths } from './catalog';
 import { organizationIssues } from './organization';
 import { ModelPicker, SessionPicker } from './picker';
-import { PiRpc, modelKey, type LearnSession, type PiClient, type PiEvent, type PiModel } from './rpc';
+import { PiRpc, modelKey, stripAnsi, type LearnSession, type PiClient, type PiEvent, type PiModel } from './rpc';
 import { canFollowNote, renderReply, splitStableBlocks } from './reply';
 
 export const VIEW_TYPE = 'pi-learn';
@@ -1544,8 +1544,9 @@ export class LearnView extends ItemView {
   }
 
   private setStatus(text: string) {
-    this.statusEl.setText(text);
-    this.statusEl.toggle(Boolean(text));
+    const plain = stripAnsi(text);
+    this.statusEl.setText(plain);
+    this.statusEl.toggle(Boolean(plain));
   }
 
   private paintJump() {

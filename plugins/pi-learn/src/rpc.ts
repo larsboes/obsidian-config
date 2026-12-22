@@ -35,6 +35,8 @@ export interface PiClient {
 }
 
 /** `provider/id`, the form the settings store and `splitModel` reads. */
+/** Pi extensions may colour a status for the terminal. The view shows plain text. */
+export const stripAnsi = (text: string) => text.replace(/\u001b\[[0-9;]*m/g, '');
 export const modelKey = (m: Pick<PiModel, 'provider' | 'id'>) => `${m.provider}/${m.id}`;
 
 /** Query models and current default from any PiClient, stopping it afterwards. */
