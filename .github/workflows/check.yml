@@ -24,3 +24,4 @@ jobs:
       - run: bun run check
         working-directory: plugins/interactive
       - run: python3 -m unittest discover -s skills/obsidian-canvas
+      - run: bun --no-env-file test skills/interactive-figures/scripts/example.test.ts

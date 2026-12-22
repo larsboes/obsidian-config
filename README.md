@@ -48,11 +48,30 @@ My changed version of Obsidian Web Clipper is a separate fork:
 
 To use a skill, copy or link its folder into your agent's skills folder, such as `~/.claude/skills/`.
 
-| Skill | Purpose | Origin |
+Own skills:
+
+| Skill | Purpose |
+|---|---|
+| [obsidian-canvas](skills/obsidian-canvas/SKILL.md) | Lay out canvas files so that no card clips. Adds measuring to the official `json-canvas` |
+| [interactive-figures](skills/interactive-figures/SKILL.md) | Build a standalone figure whose controls and drawing share one model |
+
+Official skills come unchanged from [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills)
+(MIT). They are not copied into this repository. Fetch the reviewed version into `skills/official/`:
+
+```sh
+skills/official.sh          # install, or confirm the pinned version
+skills/official.sh --diff   # show what changed upstream since then
+```
+
+| Skill | Purpose | Command it needs |
 |---|---|---|
-| [obsidian-canvas](skills/obsidian-canvas/SKILL.md) | Lay out canvas files so that no card clips | Own |
-| [obsidian-cli](skills/obsidian-cli/SKILL.md) | Use the Obsidian command line | [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) |
-| [obsidian-bases](skills/obsidian-bases/SKILL.md) | Write `.base` files | [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) |
+| `obsidian-markdown` | Write notes with links, embeds, callouts and properties | — |
+| `obsidian-bases` | Write `.base` files | — |
+| `json-canvas` | Write `.canvas` files | — |
+| `obsidian-cli` | Control the running app | Obsidian's own CLI |
+| `defuddle` | Extract clean Markdown from a web page | `brew install defuddle` |
+| `knap` | Fill Markdown templates from JSON or CSV | `npm install -g knap` |
+| `obsidian-headless` | Obsidian Sync and Publish without the app | `npm install -g obsidian-headless` |
 
 ## Projects I use and like
 
@@ -66,4 +85,3 @@ Own work is [MIT](LICENSE). These parts keep their own licence:
 |---|---|
 | `patched/calendar-bases.patch` and its build | [MIT](patched/calendar-bases.LICENSE), © 2025 Edrick Leong |
 | `patched/dynamic-views.patch` and its build | [GPL-3.0](patched/dynamic-views.LICENSE) |
-| `skills/obsidian-cli/`, `skills/obsidian-bases/` | MIT, in each folder's `LICENSE` |

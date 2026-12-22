@@ -1,6 +1,6 @@
 ---
 name: obsidian-canvas
-description: Create, edit and lay out Obsidian canvas files (.canvas, JSON Canvas) so that no card clips and the map stays readable. Measures each card's rendered height in the running Obsidian app, fits the heights, checks overlaps and group bounds, and adds Mermaid diagrams inside cards. Use when the user mentions a canvas, a moodboard, a visual map or board in Obsidian, or text that clips in a canvas card.
+description: Lay out and check Obsidian canvas files (.canvas) so that no card clips and the map stays readable. Use together with json-canvas, which owns the file format. Measures each card's rendered height in the running Obsidian app, fits the heights, checks overlaps and group bounds, and adds Mermaid diagrams inside cards. Use when the user mentions a canvas, a moodboard, a visual map or board in Obsidian, or text that clips in a canvas card.
 ---
 
 # Obsidian canvas
@@ -9,16 +9,9 @@ A `.canvas` file is JSON Canvas: a `nodes` list and an `edges` list. Obsidian re
 
 ## Format
 
-| Node `type` | Required fields | Notes |
-|---|---|---|
-| `text` | `id`, `x`, `y`, `width`, `height`, `text` | Full Markdown, wikilinks and ```` ```mermaid ```` blocks render. |
-| `file` | the same, plus `file` (vault path) | Shows a preview of the note. Long notes clip. |
-| `link` | the same, plus `url` | Embeds a web page. |
-| `group` | the same, plus optional `label` | A frame. Membership comes from position only. |
+The official `json-canvas` skill owns the file format: node types, edges, colours and IDs. Three rules matter here:
 
-- `id`: 16 lowercase hex characters, unique in the file.
-- `color`: `"1"` red, `"2"` orange, `"3"` yellow, `"4"` green, `"5"` cyan, `"6"` purple, or a hex value.
-- Edge fields: `id`, `fromNode`, `toNode`, optional `fromSide`/`toSide` (`top`, `right`, `bottom`, `left`), `label`, `color`.
+- Membership in a group comes from position only.
 - Keep the IDs of nodes that already exist. Keep every node that the owner added.
 - Run `jq empty <file>` after each edit.
 
