@@ -1,0 +1,9 @@
+{
+  "id": "pi-learn",
+  "name": "Pi Learn",
+  "version": "0.3.0",
+  "minAppVersion": "1.5.0",
+  "description": "Teach, practice and curate sittings with pi in the sidebar, writing into the vault.",
+  "author": "Lars Boes",
+  "isDesktopOnly": false
+}

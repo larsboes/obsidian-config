@@ -1,0 +1,12 @@
+{
+  "name": "obsidian-interactive",
+  "private": true,
+  "license": "MIT",
+  "author": "Lars Boes",
+  "scripts": {
+    "test": "bun test tests",
+    "check": "bun run test && bun run build",
+    "capture-link": "bun tools/capture-link.ts",
+    "build": "bun build src/main.ts --target browser --format cjs --external obsidian --external child_process --outfile dist/main.js"
+  }
+}

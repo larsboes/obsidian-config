@@ -1,0 +1,6 @@
+# Hold new package releases for one day and scan every install for malicious publishes.
+[install]
+minimumReleaseAge = 86400
+
+[install.security]
+scanner = "@socketsecurity/bun-security-scanner"

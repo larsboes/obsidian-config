@@ -1,0 +1,106 @@
+.trip-stops {
+  --trip-hit: 44px;
+  --trip-muted: var(--text-muted, GrayText);
+  --trip-link: var(--link-color, LinkText);
+  --trip-border: var(--background-modifier-border, #8884);
+  --trip-hover: var(--background-modifier-hover, #8882);
+  color: var(--text-normal, CanvasText);
+  font-family: var(--font-interface, system-ui, sans-serif);
+  font-size: var(--font-ui-medium, 15px);
+  line-height: 1.4;
+  max-inline-size: 38rem;
+}
+
+.trip-stops-header, .trip-stops-modes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 .25em;
+}
+.trip-stops-header {
+  gap: 0 .7em;
+  font-size: var(--font-ui-small, 13px);
+}
+.trip-stops-status, .trip-stops-summary { color: var(--trip-muted); font-variant-numeric: tabular-nums; }
+
+.trip-stops button:is(.trip-stops-mode, .trip-stops-note) {
+  appearance: none;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  height: auto;
+  min-height: var(--trip-hit);
+  padding: 0;
+}
+.trip-stops button.trip-stops-mode {
+  position: relative;
+  isolation: isolate;
+  min-width: var(--trip-hit);
+  padding-inline: .65em;
+  color: var(--trip-muted);
+}
+.trip-stops button.trip-stops-mode[hidden] { display: none; }
+.trip-stops-mode::before {
+  position: absolute;
+  inset: .5rem 0;
+  content: "";
+  z-index: -1;
+  border-radius: var(--button-radius, 5px);
+}
+.trip-stops button.trip-stops-mode[aria-pressed="true"] { color: inherit; font-weight: var(--font-medium, 500); }
+.trip-stops-mode[aria-pressed="true"]::before {
+  background: var(--background-secondary, var(--trip-hover));
+  box-shadow: inset 0 0 0 1px var(--trip-border);
+}
+
+.trip-stops .trip-stops-rows { list-style: none; margin: 0; padding: 0; }
+.trip-stops .trip-stops-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: .55em;
+  margin: 0;
+  border-top: 1px solid var(--trip-border);
+}
+.trip-stops button.trip-stops-note {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-block: .35em;
+  text-align: left;
+  color: var(--trip-link);
+}
+.trip-stops-name, .trip-stops-summary, .trip-stops-visited { display: block; }
+.trip-stops-visited { color: var(--trip-muted); font-size: var(--font-ui-smaller, 12px); }
+.trip-stops-summary { font-size: var(--font-ui-small, 13px); line-height: 1.3; }
+.trip-stops .trip-stops-group {
+  margin: 0;
+  padding: 1em 0 .25em;
+  color: var(--trip-muted);
+  font-size: var(--font-ui-smaller, 12px);
+  font-weight: var(--font-medium, 500);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.trip-stops a.trip-stops-directions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: end;
+  gap: .25em;
+  min-height: var(--trip-hit);
+  color: var(--trip-muted);
+  font-size: var(--font-ui-small, 13px);
+  text-decoration: none;
+}
+.trip-stops :is(button, a):focus-visible {
+  outline: 2px solid var(--interactive-accent, Highlight);
+  outline-offset: -2px;
+  border-radius: var(--radius-s, 4px);
+}
+@media (hover: hover) {
+  .trip-stops-mode:hover::before { background: var(--trip-hover); }
+  .trip-stops :is(.trip-stops-note, .trip-stops-directions):hover { text-decoration: underline; }
+}

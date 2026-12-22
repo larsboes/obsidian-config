@@ -1,0 +1,8 @@
+{
+  "id": "trip-map",
+  "name": "Trip Stops",
+  "version": "0.3.0",
+  "minAppVersion": "1.10.2",
+  "description": "A Today / All list of trip stops and directions for Obsidian Bases.",
+  "isDesktopOnly": false
+}

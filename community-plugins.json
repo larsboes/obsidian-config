@@ -1,0 +1,27 @@
+[
+  {
+    "id": "feed-bases",
+    "url": "https://github.com/edrickleong/obsidian-feed-bases",
+    "use": "Show the notes of a Base as an editable feed."
+  },
+  {
+    "id": "folder-notes",
+    "url": "https://github.com/LostPaul/obsidian-folder-notes",
+    "use": "Attach a note to a folder and open it by clicking the folder."
+  },
+  {
+    "id": "maps",
+    "url": "https://github.com/obsidianmd/obsidian-maps",
+    "use": "Show notes with coordinates on a map view in Bases."
+  },
+  {
+    "id": "obsidian-icon-folder",
+    "url": "https://github.com/FlorianWoelki/obsidian-iconize",
+    "use": "Show icons next to files and folders (Iconize)."
+  },
+  {
+    "id": "omnisearch",
+    "url": "https://github.com/scambier/obsidian-omnisearch",
+    "use": "Search notes by relevance, and PDFs and images with its companion plugin."
+  }
+]
