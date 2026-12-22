@@ -9,7 +9,8 @@
   "author": "Lars Boes",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/larsboes/pi-questions.git"
+    "url": "git+https://github.com/larsboes/agent-config.git",
+    "directory": "pi/pi-questions"
   },
   "files": ["index.ts", "src", "README.md", "CHANGELOG.md", "LICENSE"],
   "pi": {
