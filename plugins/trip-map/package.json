@@ -1,7 +1,6 @@
 {
   "name": "obsidian-trip-map",
   "private": true,
-  "version": "0.3.0",
   "scripts": {
     "test": "bun test",
     "check": "bun run test && bun run build",
