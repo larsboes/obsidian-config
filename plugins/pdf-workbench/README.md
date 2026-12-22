@@ -86,7 +86,8 @@ folder, with input on stdin and the result on stdout:
 
 `root` is absolute. The other paths are relative to it. On failure, exit with a status other than 0
 and write the reason to stderr. To install a helper, put it and the files it needs in one folder and
-set `PDF_WORKBENCH_HELPER_DIR` to that folder when you run the repository's `install.ts`.
+set `PDF_WORKBENCH_HELPER_DIR` to that folder when you run the repository's `install.ts`. The install
+stops if a file there has the name of a plugin file or `data.json`.
 
 ## Build and check
 

@@ -95,7 +95,12 @@ function install(id: string, plugin: Plugin): string {
   ];
   const extraDir = plugin.extraDirEnv && process.env[plugin.extraDirEnv];
   if (extraDir) {
-    for (const entry of readdirSync(extraDir)) copies.push([resolve(extraDir, entry), join(target, entry)]);
+    // Compare in lower case: macOS and Windows treat Data.json and data.json as one file.
+    const taken = new Set(["data.json", ...copies.map(([, to]) => basename(to).toLowerCase())]);
+    const entries = readdirSync(extraDir);
+    const clash = entries.filter(entry => taken.has(entry.toLowerCase()));
+    if (clash.length) throw new Error(`${id}: ${plugin.extraDirEnv} holds ${clash.join(", ")}. The plugin owns these names. Remove them from that folder.`);
+    for (const entry of entries) copies.push([resolve(extraDir, entry), join(target, entry)]);
   }
 
   if (existsSync(join(dir, "bun.lock"))) run(["bun", "install", "--frozen-lockfile"], dir);
