@@ -39,7 +39,7 @@ Read captured images. Browser DOM checks do not establish visual quality.
 A browser preview does not establish that an embedded figure works in its actual host.
 
 In an Obsidian vault, read the vault's `AGENTS.md` and the rules it names before you write. Embed the
-page with the [Interactive Figures](../../plugins/interactive/README.md) plugin if the vault has it.
+page with the Interactive Figures plugin if available. Follow the [embedding guide](embedding.md).
 Use the host's documented embedding and lifecycle contract. A full HTML document needs a
 renderer that preserves document-level styles and scripts. Do not guess native embed syntax.
 When the contract or host is unavailable, deliver the standalone figure and mark embedding

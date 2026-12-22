@@ -22,6 +22,15 @@ describe("ideal lever model", () => {
   }
 });
 
+test("the skill ships its Obsidian embedding contract", () => {
+  const skill = readFileSync(new URL("../SKILL.md", import.meta.url), "utf8");
+  expect(skill).toContain("](embedding.md)");
+  const guide = readFileSync(new URL("../embedding.md", import.meta.url), "utf8");
+  for (const term of ["interactive-dispose", "interactive-visibility", "html-embed"]) {
+    expect(guide).toContain(term);
+  }
+});
+
 describe("standalone example", () => {
   test("generated HTML matches the checked-in artifact", () => {
     expect(readFileSync(new URL("../assets/lever.html", import.meta.url), "utf8")).toBe(exampleHtml());

@@ -6,32 +6,8 @@ from hand-written HTML. The [Anatomy](https://github.com/wheresryan22/anatomy) s
 
 ## Obsidian: embed the interactive figure in the note
 
-This plugin's `interactive` code block mounts local HTML, styles and scripts directly inside the note;
-it follows Obsidian's theme and reloads when the asset changes. Produce a self-contained HTML
-asset with inline CSS and JavaScript, then embed it in the owning note:
-
-````markdown
-```interactive
-file: Knowledge/Computing/Systems/Platforms/Assets/dial-indicator.html
-height: 560
-```
-````
-
-The path above illustrates the installed block contract; resolve the actual destination from
-the active vault's current rules. The optional `title:` names the figure; omit `height:` for
-automatic height. Keep selectors and DOM lookups scoped to the figure's root so multiple embeds
-do not interfere. Register a one-shot `interactive-dispose` listener on that root to clean up timers, animation
-frames and listeners before a rerender or note teardown. Listen for `interactive-visibility` on the root to pause
-animation while the figure is offscreen; `event.detail.visible` carries the state. Read `native-renderer.ts` before adding
-lifecycle code. Inspect `theme.ts` and use the
-plugin's theme variables and `obsidian-theme-change` event instead of fixing one theme.
-
-Use the plugin's `html-embed` iframe mode when isolation is needed, and for any full HTML
-document that styles `<body>`: an Anatomy page puts `class="iso"` and `data-theme` there, and
-the native renderer keeps only the body's children. Check its script, resize
-and asset-loading contract first; native and iframe mode are different renderers.
-A static SVG or PNG is an optional export for print, sharing or a client without the plugin.
-It does not replace the interactive note embed by default.
+Follow the [embedding guide](../../skills/interactive-figures/embedding.md) for trusted HTML,
+including native and iframe rendering, theme changes and cleanup. The guide ships with the skill.
 
 ## Local charts and link cards
 

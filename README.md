@@ -50,7 +50,8 @@ My changed version of Obsidian Web Clipper is a separate fork:
 
 ## Agent skills
 
-To use a skill, copy or link its folder into your agent's skills folder, such as `~/.claude/skills/`.
+Copy the whole skill folder into your agent's skills folder, such as `~/.claude/skills/`.
+If agent-config manages the skill, run its installer instead. Do not edit the deployed copy.
 
 Own skills:
 
