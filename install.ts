@@ -23,13 +23,11 @@ const patched = (name: string): Plugin => ({
   dir: "patched", build: ["bash", "build.sh", name],
   files: ["main.js", "manifest.json", "styles.css", "LICENSE"].map(file => `build/${name}-lb/${file}`),
 });
-const questions = "node_modules/pi-questions";
 const plugins: Record<string, Plugin> = {
   "trip-map": { dir: "plugins/trip-map", build: ["bun", "run", "build"], files: own },
   "pi-learn": {
     dir: "plugins/pi-learn", build: ["bun", "run", "build"], files: own, replace: ["pi"],
-    extra: [["pi", "pi"], ...["package.json", "index.ts", "src", "LICENSE"]
-      .map((file): [string, string] => [`${questions}/${file}`, `pi/packages/pi-questions/${file}`])],
+    extra: [["pi", "pi"]],
   },
   "pdf-workbench": {
     dir: "plugins/pdf-workbench", build: ["bun", "run", "build"],

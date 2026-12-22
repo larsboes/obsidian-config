@@ -9,8 +9,7 @@
 
 import type { ExtensionAPI, ExtensionContext } from '@earendil-works/pi-coding-agent';
 import { type Static, type TSchema, Type } from 'typebox';
-
-const HOST_PROTOCOL = 'pi-questions/v1';
+import { HOST_PROTOCOL } from '../packages/pi-questions/src/host';
 
 type Card = 'recall' | 'spot' | 'order';
 interface CardResult<A> {

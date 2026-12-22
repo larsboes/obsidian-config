@@ -8,7 +8,7 @@ Structure checks without Pi.
 ## What it does
 
 - Starts `pi --mode rpc` in the vault (`docs/rpc.md` in the pi package) with the files in
-  [`pi/`](pi/) and the bundled [pi-questions](https://github.com/larsboes/pi-questions) package
+  [`pi/`](pi/) and the bundled [pi-questions](https://github.com/larsboes/agent-config/tree/main/pi/pi-questions) package
   (`src/launch.ts`). Pi's own settings and the vault's project skills load as well. If pi-questions
   is also installed in Pi, the first copy registers the tools and the other stays inactive.
 - Renders ordinary Markdown, LaTeX and wikilinks in replies. Uses Pi Learn's own validated
@@ -17,7 +17,7 @@ Structure checks without Pi.
   The path graph still renders as Mermaid under Plan.
 - Renders `ask`, `quiz`, `narrow`, `recall`, `spot` and `order` as inline cards. It sets
   `PI_QUESTIONS_CLIENT=pi-questions/v1`, and each tool sends its parameters as JSON through an
-  abortable `input` dialog ([host protocol](https://github.com/larsboes/pi-questions#without-a-terminal)).
+  abortable `input` dialog ([host protocol](https://github.com/larsboes/agent-config/tree/main/pi/pi-questions#without-a-terminal)).
   Decision cards wait for an answer or explicit
   cancellation, without an idle timeout, pending queue or resume command. Card results retain
   answer, thinking, confidence, note and contest. Cancellation grants nothing.
@@ -151,16 +151,15 @@ Android without Pi:
 ## Build and install
 
 Install with the repository's [`install.ts`](../../README.md#build-and-install). It copies `main.js`,
-`manifest.json`, `styles.css` and `pi/`, and pi-questions from `node_modules` into
-`pi/packages/pi-questions`. The pi-questions version is the tag in `package.json`. Sittings need the
-`pi/` folder. Without it, only the phone features work. Enable Pi Learn under Community plugins.
+`manifest.json`, `styles.css` and `pi/`. Sittings need the `pi/` folder. Without it, only the phone features work. Enable Pi Learn under Community plugins.
 
 ## Bundled pi files
 
 `pi/skills/` holds `teach`, `practice` and `curate`. `pi/extensions/` holds `learn-cards.ts`
 (the `recall`, `spot` and `order` tools, which only Pi Learn draws) and `sessions.ts` (the
 `/learn-sessions` command). The `ask`, `quiz` and `narrow` tools come from
-[pi-questions](https://github.com/larsboes/pi-questions). The skills read the vault's `AGENTS.md`
+[pi-questions](https://github.com/larsboes/agent-config/tree/main/pi/pi-questions), copied into
+`pi/packages/pi-questions/` ([source and drift check](tools/pi-questions.SOURCE.md)). The skills read the vault's `AGENTS.md`
 and the contract it names before they write.
 
 ## Acknowledgements
@@ -170,7 +169,7 @@ Pi Learn's method started from Amos Blomqvist's pi learning system
 `quiz` and the `ask` popup. That repository has no license, so this one copies no code or text
 from it. The ideas came from it, and the implementation here is separate. In a check on
 2026-11-22, `pi/skills/teach/SKILL.md` shared no seven-word phrase with its `teach` skill.
-The questions extension, now [pi-questions](https://github.com/larsboes/pi-questions), shared 0.7 % with its `quiz.ts`, all of it standard pi-tui key
+The questions extension, now [pi-questions](https://github.com/larsboes/agent-config/tree/main/pi/pi-questions), shared 0.7 % with its `quiz.ts`, all of it standard pi-tui key
 handling and theme calls. The prediction step, claim extraction and the `practice` skill
 paraphrase [amosblomqvist/learnharness](https://github.com/amosblomqvist/learnharness)
 (AGPL-3.0). No text is copied.

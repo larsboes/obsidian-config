@@ -1,5 +1,7 @@
-/** The value pi-questions (`HOST_PROTOCOL`) expects before it hands widgets to this client. */
-export const QUESTIONS_PROTOCOL = 'pi-questions/v1';
+import { HOST_PROTOCOL as QUESTIONS_PROTOCOL } from '../pi/packages/pi-questions/src/host';
+
+/** The value the bundled pi-questions expects before it hands widgets to this client. */
+export { QUESTIONS_PROTOCOL };
 
 export type Launcher = 'native' | 'wsl';
 

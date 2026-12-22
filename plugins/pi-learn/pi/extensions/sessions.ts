@@ -1,4 +1,5 @@
 import { SessionManager, type ExtensionAPI, type SessionInfo } from '@earendil-works/pi-coding-agent';
+import { HOST_PROTOCOL } from '../packages/pi-questions/src/host';
 
 type Kind = 'teach' | 'practice' | 'curate' | 'ingest' | 'synthesize';
 type SessionSource = Pick<SessionInfo, 'path' | 'name' | 'modified' | 'messageCount' | 'firstMessage'>;
@@ -73,7 +74,7 @@ export default function (pi: ExtensionAPI) {
   pi.registerCommand('learn-sessions', {
     description: 'List saved learning sessions in Pi Learn',
     handler: async (_args, ctx) => {
-      if (ctx.mode !== 'rpc' || process.env.PI_QUESTIONS_CLIENT !== 'pi-questions/v1') {
+      if (ctx.mode !== 'rpc' || process.env.PI_QUESTIONS_CLIENT !== HOST_PROTOCOL) {
         ctx.ui.notify('Open Pi Learn to browse learning history. Use /resume for Pi’s native session picker.', 'info');
         return;
       }

@@ -7,6 +7,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "bun test tests",
+    "check-questions": "bun tools/check-questions.ts",
     "check": "bun run typecheck && bun run test",
     "build": "bun build src/main.ts --target browser --format cjs --external obsidian --external child_process --outfile dist/main.js"
   },
@@ -16,7 +17,6 @@
     "@types/node": "26.6.12",
     "linkedom": "0.18.15",
     "obsidian": "1.16.0",
-    "pi-questions": "github:larsboes/pi-questions#v0.1.0",
     "typebox": "1.4.10",
     "typescript": "7.1.2"
   }
