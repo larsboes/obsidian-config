@@ -34,13 +34,15 @@ export interface PiClient {
   stop(): void;
 }
 
-/** `provider/id`, the form the settings store and `splitModel` reads. */
 /** Pi extensions may colour a status for the terminal. The view shows plain text. */
 export const stripAnsi = (text: string) => text.replace(/\u001b\[[0-9;]*m/g, '');
+
+/** `provider/id`, the form the settings store and `splitModel` reads. */
 export const modelKey = (m: Pick<PiModel, 'provider' | 'id'>) => `${m.provider}/${m.id}`;
 
-/** Query models and current default from any PiClient, stopping it afterwards. */
-export async function listModelsFromClient(pi: PiClient): Promise<{ models: PiModel[]; current: string | null }> {
+/** Start a short-lived local pi to list its models and its default, for the settings tab. */
+export async function listModels(launch: Launch): Promise<{ models: PiModel[]; current: string | null }> {
+  const pi = new PiRpc(launch, () => undefined, () => undefined);
   pi.start();
   try {
     const [list, state] = await Promise.all([
@@ -53,95 +55,23 @@ export async function listModelsFromClient(pi: PiClient): Promise<{ models: PiMo
   }
 }
 
-/** Start a short-lived local pi to list its models and its default, for the settings tab. */
-export async function listModels(launch: Launch): Promise<{ models: PiModel[]; current: string | null }> {
-  const pi = new PiRpc(launch, () => undefined, () => undefined);
-  return listModelsFromClient(pi);
-}
-
-/**
- * Shared JSONL request/response multiplexer for Pi RPC transports.
- */
-abstract class BasePiRpc implements PiClient {
-  protected buffer = '';
-  protected seq = 0;
-  protected pending = new Map<string, Pending>();
-
-  constructor(
-    protected readonly onEvent: (event: PiEvent) => void,
-    protected readonly onExit: (code: number | null, stderr: string) => void,
-  ) {}
-
-  abstract get running(): boolean;
-  abstract start(): void;
-  abstract stop(): void;
-  protected abstract write(record: Record<string, unknown>): void;
-
-  /** Send one command and resolve with its response `data`, or reject with its `error`. */
-  command(cmd: Record<string, unknown>): Promise<any> {
-    if (!this.running) return Promise.reject(new Error('pi is not running'));
-    const id = `c${++this.seq}`;
-    return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
-      this.write({ ...cmd, id });
-    });
-  }
-
-  /** Answer an `extension_ui_request` dialog. */
-  respond(id: string, answer: { value?: string; confirmed?: boolean; cancelled?: true }): void {
-    this.write({ type: 'extension_ui_response', id, ...answer });
-  }
-
-  protected handleRecord(record: PiEvent): void {
-    const waiter = record.type === 'response' && record.id ? this.pending.get(record.id) : undefined;
-    if (waiter) {
-      this.pending.delete(record.id);
-      if (record.success === false) waiter.reject(new Error(record.error ?? `${record.command} failed`));
-      else waiter.resolve(record.data);
-    } else {
-      this.onEvent(record);
-    }
-  }
-
-  protected readChunk(chunk: string): void {
-    this.buffer += chunk;
-    let nl: number;
-    while ((nl = this.buffer.indexOf('\n')) >= 0) {
-      const line = this.buffer.slice(0, nl).replace(/\r$/, '');
-      this.buffer = this.buffer.slice(nl + 1);
-      if (!line.trim()) continue;
-      let record: PiEvent;
-      try {
-        record = JSON.parse(line);
-      } catch {
-        continue;
-      }
-      this.handleRecord(record);
-    }
-  }
-
-  protected failPending(message = 'pi exited'): void {
-    for (const p of this.pending.values()) p.reject(new Error(message));
-    this.pending.clear();
-  }
-}
-
 /**
  * Pi in RPC mode as a local desktop child process: JSONL commands on stdin, responses and events on stdout.
  * Records split on LF only, as `docs/rpc.md` (Framing) requires: JSON strings may hold U+2028.
  * `child_process` is loaded lazily inside `start()` so this module can be imported safely on mobile.
  */
-export class PiRpc extends BasePiRpc {
+export class PiRpc implements PiClient {
+  private buffer = '';
+  private seq = 0;
+  private pending = new Map<string, Pending>();
   private proc: ChildProcessWithoutNullStreams | null = null;
   private stderr = '';
 
   constructor(
     private readonly launch: Launch,
-    onEvent: (event: PiEvent) => void,
-    onExit: (code: number | null, stderr: string) => void,
-  ) {
-    super(onEvent, onExit);
-  }
+    private readonly onEvent: (event: PiEvent) => void,
+    private readonly onExit: (code: number | null, stderr: string) => void,
+  ) {}
 
   get running(): boolean {
     return this.proc !== null;
@@ -178,14 +108,62 @@ export class PiRpc extends BasePiRpc {
     this.proc?.kill();
   }
 
-  protected write(record: Record<string, unknown>): void {
+  /** Send one command and resolve with its response `data`, or reject with its `error`. */
+  command(cmd: Record<string, unknown>): Promise<any> {
+    if (!this.running) return Promise.reject(new Error('pi is not running'));
+    const id = `c${++this.seq}`;
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject });
+      this.write({ ...cmd, id });
+    });
+  }
+
+  /** Answer an `extension_ui_request` dialog. */
+  respond(id: string, answer: { value?: string; confirmed?: boolean; cancelled?: true }): void {
+    this.write({ type: 'extension_ui_response', id, ...answer });
+  }
+
+  private handleRecord(record: PiEvent): void {
+    const waiter = record.type === 'response' && record.id ? this.pending.get(record.id) : undefined;
+    if (waiter) {
+      this.pending.delete(record.id);
+      if (record.success === false) waiter.reject(new Error(record.error ?? `${record.command} failed`));
+      else waiter.resolve(record.data);
+    } else {
+      this.onEvent(record);
+    }
+  }
+
+  private readChunk(chunk: string): void {
+    this.buffer += chunk;
+    let nl: number;
+    while ((nl = this.buffer.indexOf('\n')) >= 0) {
+      const line = this.buffer.slice(0, nl).replace(/\r$/, '');
+      this.buffer = this.buffer.slice(nl + 1);
+      if (!line.trim()) continue;
+      let record: PiEvent;
+      try {
+        record = JSON.parse(line);
+      } catch {
+        continue;
+      }
+      this.handleRecord(record);
+    }
+  }
+
+  private failPending(): void {
+    for (const p of this.pending.values()) p.reject(new Error('pi exited'));
+    this.pending.clear();
+  }
+
+  private write(record: Record<string, unknown>): void {
     this.proc?.stdin.write(JSON.stringify(record) + '\n');
   }
 
   private exit(code: number | null, stderr: string): void {
     if (!this.proc) return;
     this.proc = null;
-    this.failPending('pi exited');
+    this.failPending();
     this.onExit(code, stderr);
   }
 }

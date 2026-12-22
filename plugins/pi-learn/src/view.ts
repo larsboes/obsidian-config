@@ -608,17 +608,12 @@ export class LearnView extends ItemView {
     }
   }
 
-  private kindPrefix(kind: Kind = this.kind): 'teach' | 'practice' | 'curate' | 'ingest' | 'synthesize' {
-    return kind;
-  }
-
   /** Apply the model and thinking level remembered for the current kind, then show what pi uses. */
   private async applyKind() {
     const pi = this.ensurePi();
     const s = this.plugin.settings;
-    const key = this.kindPrefix();
-    const model = splitModel(s[`${key}Model`] ?? '');
-    const level = s[`${key}Thinking`];
+    const model = splitModel(s[`${this.kind}Model`] ?? '');
+    const level = s[`${this.kind}Thinking`];
     if (model) await pi.command({ type: 'set_model', ...model }).catch((e) => this.notice(e.message, true));
     if (level) await pi.command({ type: 'set_thinking_level', level }).catch(() => undefined);
     await this.paintModel();
@@ -641,7 +636,7 @@ export class LearnView extends ItemView {
     const model = splitModel(key);
     if (!model) return;
     await this.ensurePi().command({ type: 'set_model', ...model }).catch((e) => this.notice(e.message, true));
-    const slot = `${this.kindPrefix()}Model` as const;
+    const slot = `${this.kind}Model` as const;
     this.plugin.settings[slot] = key;
     await this.plugin.save();
     await this.paintModel();
@@ -653,7 +648,7 @@ export class LearnView extends ItemView {
 
   private async pickThinking(level: string) {
     await this.ensurePi().command({ type: 'set_thinking_level', level }).catch((e) => this.notice(e.message, true));
-    const slot = `${this.kindPrefix()}Thinking` as const;
+    const slot = `${this.kind}Thinking` as const;
     this.plugin.settings[slot] = level;
     await this.plugin.save();
   }
