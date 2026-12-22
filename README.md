@@ -35,7 +35,8 @@ After a change, run `bun run check` in the plugin's folder and `bun test ./insta
 test installs into temporary vaults.
 
 To install by hand, build the plugin and copy `main.js`, `manifest.json` and `styles.css` into that
-folder. Pi Learn also needs its `pi/` folder, see its README.
+folder. Pi Learn also needs its `pi/` folder. When you pass on a built PDF Workbench, include
+`dist/THIRD-PARTY-NOTICES.txt`.
 
 You cannot install these plugins from Obsidian's community directory. The directory
 [expects](https://docs.obsidian.md/Plugins/Releasing/Submit+your+plugin) one plugin per repository:

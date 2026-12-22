@@ -58,6 +58,19 @@ must be unique. `group: month` takes ISO dates, sums the values, and optionally 
 count measure. `unit: EUR` sums integer cents and formats euro values. The chart updates
 when its local data changes. Limits: 1 MiB per file, 10,000 records, 120 bars.
 
+`view: line` draws the same data as a line, in file order or by month. It takes the options of
+`chart` except `count:`. `view: stats` shows the total, average, peak and number of records of one column:
+
+````markdown
+```interactive-view
+view: stats
+data: ./Journeys/2026.csv
+y: price_eur
+label: Ticket cost
+unit: EUR
+```
+````
+
 `view: kpi` shows up to six numbers from one flat JSON object, such as a status snapshot
 that another app rewrites:
 

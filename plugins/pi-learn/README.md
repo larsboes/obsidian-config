@@ -136,7 +136,7 @@ discoverable by their heading. The hub lists reusable knowledge and supporting r
 |---|---|
 | pi command | The pi executable. macOS and Linux start it through the login shell, so a name on the shell's `PATH` works. |
 | Run pi in | Windows only: Windows, or WSL with the vault path translated by `wslpath`. |
-| Teach model, Practice model, Curate model | Picked with a fuzzy search over the models pi lists (`get_available_models`), with a thinking level each. Pi's default applies when unset. The footer's model chip and thinking menu change the running sitting and remember the choice for its kind. |
+| Teach, Practice, Curate, Ingest and Synthesize model | Picked with a fuzzy search over the models pi lists (`get_available_models`), with a thinking level each. Pi's default applies when unset. The footer's model chip and thinking menu change the running sitting and remember the choice for its kind. |
 | Follow edits | After a successful write, open a plain note. A note with raw HTML or embeds does not open automatically; open it deliberately if trusted. |
 
 ## On a phone
@@ -155,7 +155,7 @@ Install with the repository's [`install.ts`](../../README.md#build-and-install).
 
 ## Bundled pi files
 
-`pi/skills/` holds `teach`, `practice` and `curate`. `pi/extensions/` holds `learn-cards.ts`
+`pi/skills/` holds `teach`, `practice`, `curate`, `ingest` and `synthesize`. `pi/extensions/` holds `learn-cards.ts`
 (the `recall`, `spot` and `order` tools, which only Pi Learn draws) and `sessions.ts` (the
 `/learn-sessions` command). The `ask`, `quiz` and `narrow` tools come from
 [pi-questions](https://github.com/larsboes/agent-config/tree/main/pi/pi-questions), copied into
@@ -178,11 +178,12 @@ paraphrase [amosblomqvist/learnharness](https://github.com/amosblomqvist/learnha
 
 MIT. See [LICENSE](LICENSE).
 
-`bun run check` in this directory typechecks `src/` and `pi/extensions/` against the pinned Pi version and runs `tests/` against linkedom: the cards'
-keyboard and cancellation paths, sitting start, reset and finish, pending dialogs, and scroll
-position. Those tests use a stub for Obsidian, so they do not prove the view renders.
-
 ## Check
+
+`bun run check` in this directory typechecks `src/` and `pi/` against the pinned Pi version, runs
+`tests/` and builds. The tests cover the cards' keyboard and cancellation paths, sitting start, reset
+and finish, pending dialogs, scroll position and the exchange with the Pi process. Obsidian and Pi are
+stand-ins there, so they do not prove that the view renders.
 
 The view needs Obsidian, so these checks are manual:
 
