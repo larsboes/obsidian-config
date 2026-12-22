@@ -16,11 +16,14 @@ jobs:
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.4.5
-      - run: bun test && bun run build
+          bun-version: 1.5.0
+      - run: bun run check
         working-directory: plugins/trip-map
-      - run: bun install --frozen-lockfile && bun run check && bun run build
+      - run: bun install --frozen-lockfile && bun run check
         working-directory: plugins/pi-learn
+      - run: bun install --frozen-lockfile && bun run check
+        working-directory: plugins/pdf-workbench
       - run: bun run check
         working-directory: plugins/interactive
+      - run: bun test ./install.test.ts
       - run: python3 -m unittest discover -s skills/obsidian-canvas

@@ -31,6 +31,9 @@ bun install.ts all --vault "/path/to/My Vault"                  # build and copy
 `<vault>/.obsidian/plugins/<id>/` and keeps the plugin's settings in `data.json`. Then enable the
 plugin under **Settings → Community plugins**, or reload it after an update.
 
+After a change, run `bun run check` in the plugin's folder and `bun test ./install.test.ts` here. The
+test installs into temporary vaults.
+
 To install by hand, build the plugin and copy `main.js`, `manifest.json` and `styles.css` into that
 folder. Pi Learn also needs its `pi/` folder, see its README.
 
