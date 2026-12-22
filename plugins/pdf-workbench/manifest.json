@@ -1,0 +1,9 @@
+{
+  "id": "pdf-workbench",
+  "name": "PDF Workbench",
+  "version": "0.3.0",
+  "minAppVersion": "1.7.2",
+  "description": "Assemble PDFs and review mixed scans locally, with page-level links and provenance.",
+  "author": "Lars Boes",
+  "isDesktopOnly": true
+}

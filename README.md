@@ -9,6 +9,7 @@ on its own.
 |---|---|---|---|
 | [Trip Stops](plugins/trip-map/README.md) | `trip-map` | List a trip's stops per day in Bases, with Apple Maps directions | Own |
 | [Pi Learn](plugins/pi-learn/README.md) | `pi-learn` | Teach, practice and curate notes with the [pi](https://pi.dev) agent in the sidebar | Own |
+| [PDF Workbench](plugins/pdf-workbench/README.md) | `pdf-workbench` | Assemble PDFs from pages and review mixed scans (the review needs a separate macOS helper) | Own |
 | [Interactive Figures](plugins/interactive/README.md) | `interactive` | Interactive HTML figures, local charts and link cards in notes | Own |
 | [Calendar Bases (patched)](patched/README.md) | `calendar-bases-lb` | Show the notes of a Base in a month or week calendar | Edrick Leong, patched |
 | [Dynamic Views (patched)](patched/README.md) | `dynamic-views-lb` | Grid and masonry card views for Bases | churnish, patched |

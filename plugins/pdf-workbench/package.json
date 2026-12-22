@@ -1,0 +1,21 @@
+{
+  "name": "obsidian-pdf-workbench",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test tests",
+    "smoke": "bun run build && bun tests/smoke.ts",
+    "build": "bun build src/main.ts --target browser --format cjs --external obsidian --external node:child_process --outfile dist/main.js --minify && bun tools/package.ts",
+    "check": "bun run typecheck && bun run test && bun run build"
+  },
+  "dependencies": {
+    "@cantoo/pdf-lib": "2.11.1",
+    "pdfjs-dist": "6.5.438"
+  },
+  "devDependencies": {
+    "obsidian": "1.16.0",
+    "playwright": "1.66.0",
+    "typescript": "7.0.2"
+  }
+}

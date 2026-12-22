@@ -1,0 +1,105 @@
+.pww {
+  container-type: inline-size;
+  padding: var(--size-4-3);
+}
+
+.pww .pww-owner {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--size-4-2);
+  padding: var(--size-4-2); background: var(--background-secondary); border-radius: var(--radius-m);
+  font-size: var(--font-ui-small);
+}
+
+.pww .pww-status {
+  min-height: 2.1em;
+  padding-block: var(--size-4-1) var(--size-4-2);
+  overflow-wrap: anywhere;
+}
+
+.pww .pww-error { color: var(--text-error); }
+.pww .pww-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--size-4-3); }
+.pww .pww-pane { min-width: 0; padding: var(--size-4-3); border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); }
+.pww .pww-bar, .pww-modal .pww-bar { display: flex; align-items: center; gap: var(--size-4-2); margin-block: 0 var(--size-4-2); }
+.pww .pww-wrap { flex-wrap: wrap; }
+.pww .pww-bar h3 { flex: 1; margin: 0; }
+.pww .pww-muted, .pww-modal .pww-muted { color: var(--text-muted); }
+.pww .pww-muted { margin: 0 0 var(--size-4-2); font-size: var(--font-ui-small); }
+.pww .pww-path { overflow-wrap: anywhere; }
+.pww button { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pww input { flex: 1 1 8rem; min-width: 0; }
+.pww button[aria-pressed="true"] { outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
+.pww .pww-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: var(--size-4-2); align-content: start; max-height: min(62vh, 38rem); overflow: auto; }
+.pww .pww-tray { min-height: 12rem; padding: var(--size-4-1); }
+.pww .pww-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--size-4-1);
+  width: 100%;
+  height: auto;
+  padding: var(--size-4-1);
+  overflow: hidden;
+  cursor: default;
+}
+.pww .pww-page img { display: block; width: 100%; height: 115px; object-fit: contain; pointer-events: none; }
+.pww .pww-page span { display: block; width: 100%; text-align: start; overflow: hidden; text-overflow: ellipsis; }
+.pww [draggable="true"] { cursor: grab; }
+.pww .pww-output-page { min-width: 0; align-self: start; }
+.pww .pww-page-controls { justify-content: space-between; gap: 2px; margin: 2px 0 0; }
+.pww .pww-page-controls button { min-width: 0; padding-inline: var(--size-4-1); }
+.pww .pww-empty { display: grid; place-items: center; padding: 1rem; min-height: 8rem; text-align: center; border: 1px dashed var(--background-modifier-border); border-radius: var(--radius-m); }
+.pww .pww-drop { outline: 2px dashed var(--interactive-accent); outline-offset: -2px; background-color: var(--background-modifier-hover); }
+.pww-modal .pww-preview { display: block; max-width: 100%; max-height: 65vh; object-fit: contain; margin-inline: auto; }
+
+.modal.pwr-shell { width: min(72rem, 94vw); max-width: 94vw; }
+.pwr { --pwr-gap: var(--size-4-3, 12px); min-width: 0; }
+.pwr .pwr-steps {
+  display: flex; flex-wrap: wrap; gap: var(--pwr-gap); list-style: none;
+  padding: 0; margin: 0 0 var(--pwr-gap); color: var(--text-muted); font-size: var(--font-ui-small);
+}
+.pwr .pwr-steps [aria-current="step"] { color: var(--text-normal); font-weight: var(--font-semibold, 600); }
+.pwr .pwr-heading-row { display: flex; justify-content: space-between; align-items: start; gap: var(--pwr-gap); }
+.pwr .pwr-heading { margin: 0; }
+.pwr .pwr-muted { color: var(--text-muted); font-size: var(--font-ui-small); }
+.pwr .pwr-target, .pwr .pwr-path { overflow-wrap: anywhere; }
+.pwr .pwr-target { color: var(--text-muted); padding-block: var(--size-4-1); }
+.pwr .pwr-card, .pwr .pwr-details {
+  padding: var(--pwr-gap); border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m);
+  margin-block: var(--pwr-gap);
+}
+.pwr .pwr-card summary { cursor: pointer; }
+.pwr .pwr-actions { display: flex; align-items: center; gap: var(--size-4-2); flex-wrap: wrap; margin-block: var(--size-4-2); }
+.pwr .pwr-check { display: flex; gap: var(--size-4-2); align-items: baseline; margin-block: var(--size-4-2); }
+.pwr input[type="text"] { min-width: 0; width: min(32rem, 100%); }
+.pwr .pwr-layout { display: grid; grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr); gap: var(--pwr-gap); }
+.pwr .pwr-queue {
+  display: flex; flex-direction: column; gap: var(--size-4-1); max-height: 64vh;
+  margin-block: var(--pwr-gap); overflow: auto; overscroll-behavior: contain;
+}
+.pwr .pwr-queue-item {
+  flex: 0 0 auto; display: grid; gap: var(--size-4-1); padding: var(--size-4-1);
+  border-radius: var(--radius-m); background: var(--background-secondary);
+}
+.pwr .pwr-queue-item small { padding-inline: var(--size-4-1); color: var(--text-muted); }
+.pwr .pwr-queue-item button { justify-content: flex-start; white-space: normal; height: auto; min-height: 2rem; }
+.pwr button[aria-pressed="true"] { outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
+.pwr .pwr-group-heading h3, .pwr .pwr-group-heading p { margin: 0 0 var(--size-4-2); }
+.pwr .pwr-previews { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--pwr-gap); }
+.pwr .pwr-preview { min-width: 0; margin: 0; background: var(--background-secondary); border-radius: var(--radius-m); padding: var(--size-4-2); }
+.pwr .pwr-preview figcaption { color: var(--text-muted); font-size: var(--font-ui-small); margin-block-end: var(--size-4-2); }
+.pwr .pwr-preview canvas { display: block; max-width: 100%; max-height: min(45vh, 30rem); object-fit: contain; margin-inline: auto; }
+.pwr .pwr-footer {
+  position: sticky; bottom: 0; z-index: 1; background: var(--background-primary);
+  border-top: 1px solid var(--background-modifier-border); padding-block: var(--size-4-2);
+}
+.pwr .pwr-footer .pwr-summary { margin: 0; }
+
+@media (max-width: 720px) {
+  .pwr .pwr-layout { grid-template-columns: minmax(0, 1fr); }
+  .pwr .pwr-queue { flex-direction: row; margin-block-end: 0; }
+  .pwr .pwr-details { margin-block-start: 0; }
+}
+
+@container (max-width: 570px) {
+  .pww .pww-columns { grid-template-columns: minmax(0, 1fr); }
+  .pww .pww-grid { max-height: 16rem; overflow: auto; }
+}

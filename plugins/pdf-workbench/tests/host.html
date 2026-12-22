@@ -1,0 +1,196 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/styles.css">
+<style>
+  :root { --size-4-1: 4px; --size-4-2: 8px; --size-4-3: 12px; --radius-m: 7px;
+    --background-modifier-border: #ccc; --background-modifier-hover: #eee; --text-muted: #555;
+    --text-error: #b22; --interactive-accent: #2887f2; --font-ui-small: 13px; }
+  body { font: 15px system-ui; } button { padding: 5px 8px; } .pww { min-height: 700px; }
+  .mock-modal { position: fixed; inset: 5%; overflow: auto; box-shadow: 0 0 0 90px #0004; background: white; padding: 1rem; }
+</style>
+<section id="workspace"></section>
+<script>
+  const reviewTest = new URLSearchParams(location.search).has('review');
+  const inbox = 'Inbox/Documents';
+  window.reviewTest = reviewTest;
+  const reviewMode = new URLSearchParams(location.search).get('review');
+  window.directReview = reviewMode === 'direct';
+  window.overlapTest = reviewMode === 'overlap';
+  HTMLElement.prototype.createEl = function(tag, spec = {}) {
+    const el = this.appendChild(document.createElement(tag));
+    if (spec.text) el.textContent = spec.text;
+    if (spec.cls) el.className = spec.cls;
+    for (const [key, value] of Object.entries(spec.attr ?? {})) el.setAttribute(key, value);
+    for (const key of ['type', 'value']) if (spec[key] !== undefined) el[key] = spec[key];
+    return el;
+  };
+  HTMLElement.prototype.createDiv = function(spec) { return this.createEl('div', spec); };
+  HTMLElement.prototype.empty = function() { this.replaceChildren(); };
+  class FileSystemAdapter { getFullPath(path) { return `/fixture/${path}`; } getBasePath() { return '/fixture'; } }
+  class TFile {
+    constructor(path, size = 0) {
+      this.path = path;
+      this.name = path.split('/').at(-1);
+      [this.basename, this.extension] = this.name.split('.');
+      this.stat = { size, mtime: 1 };
+    }
+  }
+  class TFolder { constructor(path) { this.path = path; this.children = []; } isRoot() { return this.path === '/'; } }
+  class Plugin {
+    constructor(app) { this.app = app; if (reviewTest) this.manifest = { dir: '.obsidian/plugins/pdf-workbench' }; }
+    registerView(type, callback) { this.app.registerView = callback; }
+    loadData() { return null; }
+    addCommand(command) { this.app.commands[command.id] = command; }
+    registerEvent() {}
+  }
+  class ItemView {
+    constructor(leaf) { this.app = leaf.app; this.contentEl = document.createElement('div'); document.querySelector('#workspace').append(this.contentEl); }
+  }
+  class MarkdownView {
+    constructor(file, editor) { this.file = file; this.editor = editor; }
+    getMode() { return 'source'; }
+  }
+  class Modal {
+    constructor(app) { this.app = app; this.contentEl = document.createElement('div'); }
+    setTitle(title) { this.title = title; }
+    open() {
+      this.modal = document.createElement('div'); this.modal.className = 'mock-modal'; this.modal.setAttribute('role', 'dialog');
+      const title = document.createElement('h2'); title.textContent = this.title || this.placeholder;
+      const close = document.createElement('button'); close.textContent = 'Close modal'; close.onclick = () => this.close();
+      this.modal.append(title, close, this.contentEl); document.body.append(this.modal); this.onOpen?.();
+    }
+    close() { this.onClose?.(); this.modal.remove(); }
+  }
+  class FuzzySuggestModal extends Modal {
+    setPlaceholder(title) { this.placeholder = title; }
+    onOpen() {
+      for (const item of this.getItems()) {
+        const button = document.createElement('button'); button.textContent = this.getItemText(item);
+        button.onclick = () => { this.close(); this.onChooseItem(item); }; this.contentEl.append(button);
+      }
+    }
+  }
+  class Setting {
+    constructor(container) { this.el = container.createDiv(); }
+    setName(text) { this.el.createEl('div', { text }); return this; }
+    setDesc(text) { this.el.createEl('small', { text }); return this; }
+    addText(configure) {
+      const inputEl = this.el.createEl('input', { type: 'text' });
+      configure({ inputEl, setValue(value) { inputEl.value = value; return this; },
+        setPlaceholder(text) { inputEl.placeholder = text; return this; },
+        onChange(change) { inputEl.oninput = () => change(inputEl.value); return this; } });
+      return this;
+    }
+    addButton(configure) {
+      const button = this.el.createEl('button');
+      configure({ setButtonText(text) { button.textContent = text; return this; },
+        onClick(click) { button.onclick = click; return this; } });
+      return this;
+    }
+  }
+  class Notice { constructor(message) { window.fixture.error = message; } }
+  window.module = { exports: {} };
+  window.require = (specifier) => {
+    if (reviewTest && specifier === 'node:child_process') return { execFile: (_path, args, _options, done) => ({ stdin: {
+      on: () => {}, end: input => {
+        if (args.includes('--searchable')) { window.fixture.ocrCalls++; done(null, input, ''); return; }
+        const request = JSON.parse(input);
+        window.fixture.request = request;
+        if (args.includes('--pages')) {
+          const other = request.candidates[0];
+          done(null, JSON.stringify({ sourcePages: 3, checked: 1, skipped: 0,
+            documents: [{ path: other, pages: 1, relation: 'partialOverlap', unsharedPages: [] }],
+            pages: [{ sourcePages: [1], matches: [{ path: other, page: 1 }] }], unverifiedSourcePages: [3],
+          }), '');
+          return;
+        }
+        const other = request.compare.find(path => path.endsWith('/Receipt.pdf'));
+        done(null, JSON.stringify({ pages: 3, checked: 1, skipped: 0, copies: [], model: 'Not requested', groups: [
+          { pages: [1], evidence: 'Same embedded scan image', match: { path: other, pages: [1], exact: true } },
+          { pages: [2], evidence: 'No verified match or group' },
+          { pages: [3], evidence: 'No verified match or group' },
+        ] }), '');
+      },
+    } }) };
+    if (specifier !== 'obsidian') throw new Error(`Unexpected import: ${specifier}`);
+    return { Plugin, ItemView, TFile, TFolder, MarkdownView, Modal, FuzzySuggestModal, Notice, Setting,
+      FileSystemAdapter, Platform: { isMacOS: reviewTest },
+      parseLinktext: link => ({ path: link.split('#')[0] }) };
+  };
+</script>
+<script src="/main.js"></script>
+<script type="module">
+  const { TFile, TFolder, MarkdownView, FileSystemAdapter } = window.require('obsidian');
+  const inbox = 'Inbox/Documents';
+  const reviewTest = window.reviewTest, directReview = window.directReview, overlapTest = window.overlapTest;
+  const load = async url => (await fetch(url)).arrayBuffer();
+  const packetData = await load('/packet.pdf'), receiptData = await load('/receipt.pdf');
+  const packet = new TFile(reviewTest ? `${inbox}/Packet.pdf` : 'Projects/Trial/Documents/Packet.pdf', packetData.byteLength);
+  const receipt = new TFile('Projects/Trial/Documents/Receipt.pdf', receiptData.byteLength);
+  const gated = new TFile('Areas/Identity/Gated.pdf', 100);
+  const note = new TFile(reviewTest ? 'Inbox/Review.md' : 'Projects/Trial/Trial.md');
+  const root = new TFolder('/'), output = new TFolder('Projects/Trial/Documents/2026'), restricted = new TFolder('Areas/Identity');
+  const staging = new TFolder(`${inbox}/Unsorted`), archive = new TFolder('Archive'), notes = new TFolder('Inbox');
+  const comparison = new TFolder('Projects/Trial/Documents');
+  comparison.children = [receipt, output];
+  const files = new Map([packet, receipt, gated, note, root, output, restricted, staging, archive, notes, comparison].map(file => [file.path, file]));
+  const binaries = new Map([[packet.path, packetData], [receipt.path, receiptData]]);
+  let editorOpen = true;
+  const fixture = window.fixture = { reads: [], outputs: {}, notes: {}, ocrCalls: 0, note: '# Demo note\nUnsaved text in the editor.',
+    changeSource: () => { packet.stat.mtime++; }, closeEditor: () => { editorOpen = false; } };
+  if (overlapTest) Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async text => { fixture.copied = text; } },
+  });
+  const editor = { getValue: () => fixture.note, lastLine: () => fixture.note.split('\n').length - 1,
+    getLine: line => fixture.note.split('\n')[line], replaceRange: diff => { fixture.note += diff; } };
+  const app = {
+    commands: {},
+    vault: {
+      adapter: new FileSystemAdapter(),
+      read: async file => file === note ? fixture.note : fixture.notes[file.path],
+      getMarkdownFiles: () => [note],
+      create: async (path, text) => {
+        if (files.has(path)) throw new Error('duplicate note');
+        const file = new TFile(path); files.set(path, file); fixture.notes[path] = text; return file;
+      },
+      getFileByPath: path => files.get(path) ?? null, getFolderByPath: path => files.get(path) ?? null,
+      getAbstractFileByPath: path => files.get(path) ?? null, getRoot: () => root,
+      getFiles: () => [...files.values()].filter(file => file instanceof TFile), getAllLoadedFiles: () => Array.from(files.values()),
+      readBinary: async file => { fixture.reads.push(file.path); return binaries.get(file.path).slice(0); },
+      createBinary: async (path, bytes) => {
+        if (files.has(path)) throw new Error('duplicate binary');
+        const file = new TFile(path, bytes.byteLength); files.set(path, file);
+        fixture.outputs[path] = [...new Uint8Array(bytes)]; binaries.set(path, bytes); return file;
+      },
+      process: async (file, update) => {
+        if (file !== note) return fixture.notes[file.path] = update(fixture.notes[file.path]);
+        if (editorOpen) throw new Error('must preserve unsaved editor content');
+        fixture.note = update(fixture.note); return fixture.note;
+      },
+    },
+    workspace: {
+      getActiveFile: () => directReview || overlapTest ? packet : note, on: () => {},
+      openLinkText: async path => { fixture.opened = path; },
+      getLeavesOfType: type => type === 'markdown' && editorOpen ? [{ view: new MarkdownView(note, editor) }] : [],
+      getLeaf: () => ({ app, setViewState: async function () { this.view = app.registerView(this); await this.view.onOpen(); },
+        loadIfDeferred: async () => {}, detach: () => {} }),
+    },
+    metadataCache: {
+      getFileCache: () => ({ links: [{ link: `${packet.path}#page=2` }, { link: gated.path }], embeds: [{ link: receipt.path }] }),
+      getFirstLinkpathDest: path => files.get(path) ?? [...files.values()].find(f => f.name === path) ?? null,
+    },
+    fileManager: {
+      renameFile: async (file, dest) => {
+        if (files.has(dest)) throw new Error('archive collision');
+        const bytes = binaries.get(file.path);
+        files.delete(file.path); binaries.delete(file.path);
+        file.path = dest; files.set(dest, file); binaries.set(dest, bytes);
+        fixture.archived = dest;
+      },
+      generateMarkdownLink: (file, _note, subpath = '', alias) => `[[${file.path}${subpath}${alias ? '|' + alias : ''}]]`,
+    },
+  };
+  await new window.module.exports.default(app).onload();
+  const command = overlapTest ? 'compare-pdf-pages' : directReview ? 'review-pdf' : 'assemble-from-note';
+  if (!app.commands[command].checkCallback(false)) throw new Error('Workbench command was unavailable.');
+</script>

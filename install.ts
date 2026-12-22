@@ -31,6 +31,11 @@ const plugins: Record<string, Plugin> = {
     extra: [["pi", "pi"], ...["package.json", "index.ts", "src", "LICENSE"]
       .map((file): [string, string] => [`${questions}/${file}`, `pi/packages/pi-questions/${file}`])],
   },
+  "pdf-workbench": {
+    dir: "plugins/pdf-workbench", build: ["bun", "run", "build"],
+    files: ["main.js", "manifest.json", "styles.css", "THIRD-PARTY-NOTICES.txt"].map(file => `dist/${file}`),
+    extraDirEnv: "PDF_WORKBENCH_HELPER_DIR",
+  },
   interactive: { dir: "plugins/interactive", build: ["bun", "run", "build"], files: own },
   "calendar-bases-lb": patched("calendar-bases"),
   "dynamic-views-lb": patched("dynamic-views"),
