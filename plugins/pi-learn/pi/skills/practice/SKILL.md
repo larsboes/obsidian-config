@@ -53,7 +53,7 @@ Keep existing progress and note quality separate from evidence of learner unders
 2. **Warm up.** Pose one to three easy problems on the weakest claims to calibrate difficulty.
 3. **Main body.** Pose interleaved problems. Raise the claim count or the surface distance after
    each success. Lower one of them after a stall.
-4. **Retest.** Before the session ends, retest every miss, every problem that needed many
+4. **Retest.** Come back before closing to each missed problem, every problem that needed many
    hints, and every problem the student gave up. Use a new surface, never the original one.
    If the student stops or the budget ends, carry the outstanding retests into Close instead
    of extending the sitting.

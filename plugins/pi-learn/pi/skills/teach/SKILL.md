@@ -30,7 +30,7 @@ record rather than sending the learner to a missing in-memory queue. Never infer
 
 - **Facts must be right.** This is teaching: never assert something you are unsure of — verify with a search or say it's uncertain. Wrong confident teaching is the one unforgivable failure.
 - **The vault contract governs every write.** Read it before the first mutation. When the vault has no contract, follow its existing conventions. For a teaching session: concept notes are Title Case singular under the right `Knowledge/<domain>/`, typed at birth according to the contract or those conventions, one concept = one note, connected with `[[wikilinks]]` and never duplicated.
-- **The student's thinking is the primary data.** Ask them to think out loud with every answer — typed or dictated, unfiltered — and to give a confidence (0–100 %). Read all of it. One answer is one bit; the reasoning shows the model behind it. A right answer on a confused model is a warning, a wrong answer on sound reasoning is progress. Keep your own turns short so their thinking arrives often.
+- **The student's thinking is the primary data.** Ask them to think out loud with every answer — typed or dictated, unfiltered — and to give a confidence (0–100 %). Read all of it. One answer is one bit; the reasoning shows the model behind it. Treat a correct answer with muddled reasoning as a problem to fix, and an incorrect one with sound reasoning as a step forward. Keep your own turns short so their thinking arrives often.
 - **Link before you write.** Before explaining a concept, search all three active folders, including aliases and paraphrases. Reuse its canonical Knowledge note; extend it if thin. Extract a reusable explanation from a Resource only when needed, retaining provenance and linking the source. Several paths share one concept. Existing notes do not establish what the student knows: probe first. `$VAULT/.archive/` is read-only source material to check, never link it or count it as known.
 - **Math renders in both places.** Obsidian renders LaTeX (`$...$`, `$$...$$`) and mermaid natively. Pi's TUI renders a LaTeX subset as Unicode in messages and in `quiz` text. Follow "Math in the terminal" in `references/explanations.md`, and give every formula a plain-words reading.
 - **Explanations follow `references/explanations.md`.** It sets the shape of one step and what moves from the terminal into the note. The vault contract sets the note anatomy.
@@ -58,7 +58,7 @@ Goal: the teaching path, fully reasoned out — from the measured edge to the go
 
 ## Phase 3 — Teach
 
-Walk the path **one reasoning step at a time**. Never rush ahead; each step must be digestible alone. Per step:
+Walk the path **in single reasoning steps**. Each step must be digestible alone before the next one starts. Per step:
 
 0. **Retrieve** — from the second step on, open with one question that makes the student produce an earlier step in their own words or apply it to a new case. Use the question tool. A miss here changes the plan before new material arrives.
 1. **Predict** — before explaining, point at the problem the current state cannot handle and ask the student what has to come next, with `quiz` and `purpose: "predict"`. It need not be answerable; the attempt is the point. Skip it on wrap-up or pure repair turns, never by habit.

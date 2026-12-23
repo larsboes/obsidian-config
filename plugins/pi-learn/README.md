@@ -172,7 +172,7 @@ from it. The ideas came from it, and the implementation here is separate. In a c
 The questions extension, now [pi-questions](https://github.com/larsboes/agent-config/tree/main/pi/pi-questions), shared 0.7 % with its `quiz.ts`, all of it standard pi-tui key
 handling and theme calls. The prediction step, claim extraction and the `practice` skill
 paraphrase [amosblomqvist/learnharness](https://github.com/amosblomqvist/learnharness)
-(AGPL-3.0). No text is copied.
+(AGPL-3.0). In a check on 2026-12-23, the skills shared no eight-word phrase with either repository.
 
 ## License
 

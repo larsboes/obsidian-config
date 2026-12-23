@@ -12,7 +12,7 @@ Read this at Phase 3, step 3, when a figure carries the idea better than text do
   3. Ask what they saw, in their words.
   4. Explain the gap between the prediction and what they saw.
 - Build a simulation when the learner asks to see or to try something. When the concept is
-  dynamic (a parameter to sweep, a process over time, a distribution to sample), offer one.
+  dynamic (a value the student can vary, a change over time, random draws), offer one.
 - A figure is a full part of its note. The note's text does not repeat what the figure shows.
 
 ## Build in the background
