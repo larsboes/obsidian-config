@@ -1,0 +1,133 @@
+diff --git a/manifest.json b/manifest.json
+index ecefed425fd7464b419cf92d98281887448c64c9..626668d524bf8b217c1088049c53eb697b02edb0 100644
+--- a/manifest.json
++++ b/manifest.json
+@@ -2,3 +2,3 @@
+-  "id": "omnisearch",
+-  "name": "Omnisearch",
+-  "version": "1.33.0",
++  "id": "omnisearch-lb",
++  "name": "Omnisearch (local PDF trial)",
++  "version": "1.33.0-lb.1",
+diff --git a/src/__tests__/notes-indexer-tests.ts b/src/__tests__/notes-indexer-tests.ts
+index 4790348e9a3dfd188fcc4a04921a5b92fac03093..b228442bf5b8649c26638c88aeaaf4a09b4ddee8 100644
+--- a/src/__tests__/notes-indexer-tests.ts
++++ b/src/__tests__/notes-indexer-tests.ts
+@@ -21 +21 @@ function setup(settings: Partial<OmnisearchSettings> = {}): NotesIndexer {
+-    getTextExtractor: () => ({}),
++    getTextExtractor: () => ({ canFileBeExtracted: (p: string) => p.startsWith('Scans/') }),
+@@ -44,0 +45,4 @@ describe('NotesIndexer', () => {
++    it('does not index excluded PDF filenames or fall back to plaintext', () => {
++      const indexer = setup({ PDFIndexing: true, unsupportedFilesIndexing: 'yes' })
++      expect(indexer.isFileIndexable('Excluded/Secret.PDF')).toBe(false)
++    })
+diff --git a/src/database.ts b/src/database.ts
+index bd29700699fa62ec72ea8a01576013df9c6f1323..b800fe0961a8ef6337e798f4270024d64ca3f800 100644
+--- a/src/database.ts
++++ b/src/database.ts
+@@ -31 +31 @@ export class Database extends Dexie {
+-    return 'omnisearch/cache/' + appId
++    return 'omnisearch-lb/cache/' + appId
+diff --git a/src/main.ts b/src/main.ts
+index 1e6bcd1fc96ed2af0553ae981d4916be6a35d775..a7bdd7108eeb7e70d5ba1e21474f7f31ffffeef4 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -82 +81,0 @@ export default class OmnisearchPlugin extends Plugin {
+-    await cleanOldCacheFiles(this.app)
+@@ -155,0 +155,2 @@ export default class OmnisearchPlugin extends Plugin {
++          this.documentsRepository.removeDocument(oldPath)
++          searchEngine.removeFromPaths([oldPath])
+@@ -158 +158,0 @@ export default class OmnisearchPlugin extends Plugin {
+-            this.documentsRepository.removeDocument(oldPath)
+@@ -161 +160,0 @@ export default class OmnisearchPlugin extends Plugin {
+-            searchEngine.removeFromPaths([oldPath])
+@@ -164,0 +164,2 @@ export default class OmnisearchPlugin extends Plugin {
++          } else {
++            this.embedsRepository.removeFile(oldPath)
+@@ -238 +239 @@ export default class OmnisearchPlugin extends Plugin {
+-      'text-extractor'
++      'text-extractor-lb'
+@@ -325,24 +325,0 @@ export default class OmnisearchPlugin extends Plugin {
+-
+-/**
+- * Read the files and feed them to Minisearch
+- */
+-
+-async function cleanOldCacheFiles(app: App) {
+-  const toDelete = [
+-    `${app.vault.configDir}/plugins/omnisearch/searchIndex.json`,
+-    `${app.vault.configDir}/plugins/omnisearch/notesCache.json`,
+-    `${app.vault.configDir}/plugins/omnisearch/notesCache.data`,
+-    `${app.vault.configDir}/plugins/omnisearch/searchIndex.data`,
+-    `${app.vault.configDir}/plugins/omnisearch/historyCache.json`,
+-    `${app.vault.configDir}/plugins/omnisearch/pdfCache.data`,
+-  ]
+-  for (const item of toDelete) {
+-    if (await app.vault.adapter.exists(item)) {
+-      try {
+-        await app.vault.adapter.remove(item)
+-      } catch {
+-        // The file is already gone; nothing to do.
+-      }
+-    }
+-  }
+-}
+diff --git a/src/notes-indexer.ts b/src/notes-indexer.ts
+index 9257068094ea3a17d5d07d9f2ed1190f7da07aeb..c0b61512848b06596336f74b23b8c7307e2737dd 100644
+--- a/src/notes-indexer.ts
++++ b/src/notes-indexer.ts
+@@ -35 +35 @@ export class NotesIndexer {
+-      this.plugin.app.vault.getAbstractFileByPath(file.path)
++      this.plugin.app.vault.getAbstractFileByPath(file.path) && this.isFileIndexable(file.path)
+@@ -67,0 +68,4 @@ export class NotesIndexer {
++    if (isFilePDF(path)) {
++      return !!this.plugin.settings.PDFIndexing &&
++        !!this.plugin.getTextExtractor()?.canFileBeExtracted(path)
++    }
+diff --git a/src/settings/index.ts b/src/settings/index.ts
+index 570ba7d4b36a58820a52299e00a6e1f0d3067264..a2fbf142e77638c11fc1e8e122948ce48248d53e 100644
+--- a/src/settings/index.ts
++++ b/src/settings/index.ts
+@@ -197 +197 @@ export class SettingsTab extends PluginSettingTab {
+-              `Omnisearch will use <a href="https://github.com/scambier/obsidian-text-extractor">Text Extractor</a> to index the content of your PDFs.<br/>⚠️ <span style="color: var(--text-accent)">Changing indexing settings will clear the cache, and requires a restart of Obsidian.</span>`
++              `Search approved PDFs with the local reader on macOS.<br/>⚠️ <span style="color: var(--text-accent)">Changing indexing settings will clear the cache, and requires a restart of Obsidian.</span>`
+@@ -213 +213 @@ export class SettingsTab extends PluginSettingTab {
+-              disabled: () => !this.plugin.getTextExtractor(),
++              disabled: () => true,
+@@ -224 +224 @@ export class SettingsTab extends PluginSettingTab {
+-              disabled: () => !this.plugin.getTextExtractor(),
++              disabled: () => true,
+@@ -291,2 +291,2 @@ export class SettingsTab extends PluginSettingTab {
+-            desc: 'Enable caching to speed up indexing time. In rare cases, the cache write may cause a crash in Obsidian. This option will disable itself if it happens.',
+-            control: { type: 'toggle', key: 'useCache' },
++            desc: 'This trial keeps the search index in memory only.',
++            control: { type: 'toggle', key: 'useCache', disabled: () => true },
+@@ -670 +670 @@ export function getDefaultSettings(app: App): OmnisearchSettings {
+-    useCache: true,
++    useCache: false,
+diff --git a/src/settings/utils.ts b/src/settings/utils.ts
+index f8d8cc36a6cf9673288309938a3828eeb9e35bda..e411cfba91ac3f1a226224768321edcf2fb85eb8 100644
+--- a/src/settings/utils.ts
++++ b/src/settings/utils.ts
+@@ -50 +50,2 @@ export function isCacheEnabled(plugin: OmnisearchPlugin): boolean {
+-  return !Platform.isIosApp && plugin.settings.useCache
++  // This trial must not persist document content to IndexedDB.
++  return false
+diff --git a/src/tools/api.ts b/src/tools/api.ts
+index ba55a234a8b0d0671411ae72e3c44d3bc0abbd78..88c14a67bbda9cb623b642758473217f65ca26cd 100644
+--- a/src/tools/api.ts
++++ b/src/tools/api.ts
+@@ -64 +64 @@ export function notifyOnIndexed(): void {
+-let registed = false
++let registered = false
+@@ -67 +67 @@ export function registerAPI(plugin: OmnisearchPlugin): void {
+-  if (registed) {
++  if (registered) {
+@@ -70 +70 @@ export function registerAPI(plugin: OmnisearchPlugin): void {
+-  registed = true
++  registered = true
+@@ -84,2 +84,2 @@ export function registerAPI(plugin: OmnisearchPlugin): void {
+-  if (registry?.['omnisearch']) {
+-    ;(registry['omnisearch'] as { api?: ReturnType<typeof getApi> }).api = api
++  if (registry?.[plugin.manifest.id]) {
++    ;(registry[plugin.manifest.id] as { api?: ReturnType<typeof getApi> }).api = api

@@ -1,0 +1,238 @@
+diff --git a/manifest.json b/manifest.json
+index 50620798008f16159cb8f59fbad1637d6d9145c5..c5152347df3bd6a529cc11744e3350443b56aadf 100644
+--- a/manifest.json
++++ b/manifest.json
+@@ -2,3 +2,3 @@
+-	"id": "text-extractor",
+-	"name": "Text Extractor",
+-	"version": "0.7.0",
++	"id": "text-extractor-lb",
++	"name": "Text Extractor (local PDF trial)",
++	"version": "0.7.0-lb.1",
+@@ -6 +6 @@
+-	"description": "A (companion) plugin to facilitate the extraction of text from images (OCR) and PDFs.",
++	"description": "Read selected PDFs with a local macOS helper for Omnisearch.",
+@@ -13 +13 @@
+-	"isDesktopOnly": false
++	"isDesktopOnly": true
+diff --git a/plugin/src/main.ts b/plugin/src/main.ts
+index fe51f024e886822b23753aacaf8cbba12e2c2f7a..599ad185b1342fb2d3e067e939f569c75f3fdaf0 100644
+--- a/plugin/src/main.ts
++++ b/plugin/src/main.ts
+@@ -1,10 +1,5 @@
+-import { MenuItem, Notice, Platform, Plugin, TFile, App } from 'obsidian'
+-import { loadSettings, settings, TextExtractorSettingsTab } from './settings'
+-import * as TextExtract from 'obsidian-text-extract'
+-import {
+-  canFileBeExtracted,
+-  extractText,
+-  isInCache,
+-  removeFromCache,
+-} from 'obsidian-text-extract'
+-import { createNote } from './utils'
++import { FileSystemAdapter, Notice, Plugin, type TFile } from 'obsidian'
++import { execFile } from 'node:child_process'
++import { lstat, realpath } from 'node:fs/promises'
++import { join } from 'node:path'
++import { promisify } from 'node:util'
+@@ -18,37 +13,4 @@ export type TextExtractorApi = {
+-export default class TextExtractorPlugin extends Plugin {
+-  public api: TextExtractorApi = {
+-    async extractText(file: TFile): Promise<string> {
+-      const langs = settings.ocrLanguages
+-      const useSystemOCR = settings.useSystemOCR
+-      return await TextExtract.extractText(file, { langs, useSystemOCR })
+-    },
+-    canFileBeExtracted: TextExtract.canFileBeExtracted,
+-    isInCache: TextExtract.isInCache,
+-  }
+-
+-  async onload() {
+-    await loadSettings(this)
+-    await TextExtract.convertOldCachePaths()
+-    this.addSettingTab(new TextExtractorSettingsTab(this))
+-
+-    this.addCommand({
+-      id: "extract-to-clipboard",
+-      name: "Extract text to clipboard",
+-      callback: () => {
+-        const file = getActiveFile(this.app)
+-        if (file != null && canFileBeExtracted(file.path)) {
+-          extractToClipboard(file);
+-        }
+-      },
+-    });
+-
+-    this.addCommand({
+-      id: "extract-to-new-note",
+-      name: "Extract text into a new note",
+-      callback: () => {
+-        const file = getActiveFile(this.app)
+-        if (file != null && canFileBeExtracted(file.path)) {
+-          extractToNewNote(file);
+-        }
+-      },
+-    });
++type Page = {
++  number: number
++  blocks: { text: string; rows: string[][]; method: string }[]
++}
+@@ -56,7 +18 @@ export default class TextExtractorPlugin extends Plugin {
+-    this.registerEvent(
+-      app.workspace.on('file-menu', (menu, file, _source) => {
+-        if (file instanceof TFile && canFileBeExtracted(file.path)) {
+-          if (Platform.isDesktopApp) {
+-            menu.addItem((item: MenuItem) => {
+-              item.setTitle('Text Extractor')
+-              const submenu = item.setSubmenu()
++const run = promisify(execFile)
+@@ -64,9 +20,4 @@ export default class TextExtractorPlugin extends Plugin {
+-              // Copy to clipboard
+-              submenu.addItem(item => {
+-                item
+-                  .setTitle('Extract Text to clipboard')
+-                  .setIcon('clipboard-copy')
+-                  .onClick(async () => {
+-                    extractToClipboard(file)
+-                  })
+-              })
++function safe(path: string) {
++  return typeof path === 'string' && !path.includes('\\') &&
++    path.split('/').every(part => part && !part.startsWith('.'))
++}
+@@ -74,9 +25,5 @@ export default class TextExtractorPlugin extends Plugin {
+-              // Create new note
+-              submenu.addItem(item => {
+-                item
+-                  .setTitle('Extract text into a new note')
+-                  .setIcon('document')
+-                  .onClick(async () => {
+-                    extractToNewNote(file)
+-                  })
+-              })
++export default class TextExtractorPlugin extends Plugin {
++  private folders: string[] = []
++  private pending = Promise.resolve()
++  private stop = new AbortController()
++  readonly totals = { read: 0, failed: 0, empty: 0, pages: 0, vision: 0 }
+@@ -84,29 +31,4 @@ export default class TextExtractorPlugin extends Plugin {
+-              // Locate cache file
+-              if (Platform.isDesktopApp) {
+-                submenu.addSeparator()
+-                submenu.addItem(item => {
+-                  item
+-                    .setTitle('Clear cache for this file')
+-                    .setIcon('trash')
+-                    .onClick(async () => {
+-                      await removeFromCache(file)
+-                      new Notice(
+-                        `Text Extractor - Removed ${file.path} from cache`
+-                      )
+-                    })
+-                })
+-              }
+-            })
+-          } else {
+-            menu.addItem(item => {
+-              item
+-                .setTitle('Extract text into a new note')
+-                .setIcon('document')
+-                .onClick(async () => {
+-                  extractToNewNote(file)
+-                })
+-            })
+-          }
+-        }
+-      })
+-    )
++  async onload() {
++    const settings = await this.loadData()
++    if (Array.isArray(settings?.folders)) this.folders = settings.folders.filter(safe)
++    if (!this.folders.length) new Notice('PDF search needs an explicit folder list. No PDFs will be read.')
+@@ -116 +38,2 @@ export default class TextExtractorPlugin extends Plugin {
+-    TextExtract.clearProcessQueue()
++    this.stop.abort()
++    this.folders = []
+@@ -118 +40,0 @@ export default class TextExtractorPlugin extends Plugin {
+-}
+@@ -120,13 +42,4 @@ export default class TextExtractorPlugin extends Plugin {
+-async function extractTextWithNotice(file: TFile) {
+-  if (!(await isInCache(file))) {
+-    new Notice(
+-      `Text Extractor - Extracting text from file ${file.path}, please wait...`
+-    )
+-  }
+-  try {
+-    const langs = settings.ocrLanguages
+-    const useSystemOCR = settings.useSystemOCR
+-    return await extractText(file, { langs, useSystemOCR })
+-  } catch (e) {
+-    new Notice(`Text Extractor - Error extracting text from file ${file.path}`)
+-    throw e
++  private allowed(path: string) {
++    return safe(path) && /\.pdf$/i.test(path) &&
++      this.folders.some(folder => path.startsWith(folder + '/')) &&
++      this.app.metadataCache.isUserIgnored?.(path) === false
+@@ -134,8 +46,0 @@ async function extractTextWithNotice(file: TFile) {
+-}
+-
+-async function extractToClipboard(file: TFile) {
+-  const { clipboard } = require('electron')
+-  const text = await extractTextWithNotice(file)
+-  await clipboard.writeText(text)
+-  new Notice('Text Extractor - Text copied to clipboard')
+-}
+@@ -143,6 +48,16 @@ async function extractToClipboard(file: TFile) {
+-async function extractToNewNote(file: TFile) {
+-  let contents = await extractTextWithNotice(file)
+-  contents = `${contents}\n\n![[${file.path}]]`
+-  // Create a new note and open it
+-  await createNote(file.basename, contents)
+-}
++  // Omnisearch requests the whole vault concurrently. Run one native reader at a time.
++  public api: TextExtractorApi = {
++    canFileBeExtracted: path => this.allowed(path),
++    isInCache: async () => false,
++    extractText: file => {
++      const path = file.path
++      const task = this.pending.then(() => this.read(path, file)).catch(() => {
++        if (!this.stop.signal.aborted && ++this.totals.failed === 1) {
++          new Notice('PDF search skipped a file. Check the reader and PDF limits.')
++        }
++        return ''
++      })
++      this.pending = task.then(() => {})
++      return task
++    },
++  }
+@@ -150,2 +65,28 @@ async function extractToNewNote(file: TFile) {
+-function getActiveFile(app: App): TFile | null {
+-  return app.workspace.activeEditor?.file ?? app.workspace.getActiveFile();
++  private async read(path: string, file: TFile) {
++    const { vault } = this.app
++    if (!this.allowed(path) || !(vault.adapter instanceof FileSystemAdapter)) return ''
++    const root = await realpath(vault.adapter.getBasePath())
++    const source = join(root, path)
++    const stat = await lstat(source)
++    if (!stat.isFile() || await realpath(source) !== source) return ''
++    const reader = join(root, vault.configDir, 'plugins', this.manifest.id, 'vault-read')
++    if (await realpath(reader) !== reader) throw new Error('Invalid reader path')
++    const { stdout } = await run(reader, ['--json', source], {
++      signal: this.stop.signal, timeout: 120000, maxBuffer: 64 * 1024 * 1024,
++    })
++    if (!this.allowed(path) || file.path !== path || vault.getAbstractFileByPath(path) !== file) return ''
++    const after = await lstat(source)
++    if (stat.ino !== after.ino || stat.mtimeMs !== after.mtimeMs || stat.size !== after.size) return ''
++    const pages: Page[] = JSON.parse(stdout).document.pages
++    const text = pages.map(page => {
++      const body = page.blocks.map(b => b.rows?.length
++        ? b.rows.map(row => row.join(' ')).join('\n')
++        : b.text).join('\n').trim()
++      return body ? `# Page ${page.number}^page=${page.number}\n${body}\n` : ''
++    }).join('\n').trim()
++    this.totals.read++
++    this.totals.pages += pages.length
++    this.totals.vision += pages.filter(p => p.blocks.some(b => b.method === 'vision')).length
++    if (!text) this.totals.empty++
++    return text
++  }
