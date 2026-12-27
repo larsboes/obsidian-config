@@ -17,9 +17,14 @@ on its own.
 [community-plugins.json](community-plugins.json) lists the plugins I use from Obsidian's community
 directory. Install those in Obsidian.
 
+## Local PDF search
+
+[Two patched plugins](patched/README.md#local-pdf-search) let Omnisearch find text in PDFs that a separate macOS program has already read.
+The pair is experimental. `install.ts all` leaves it out.
+
 ## Build and install
 
-You need [bun](https://bun.sh). The patched plugins also need Git 2.49 or later, `jq` and npm.
+You need [bun](https://bun.sh). The patched plugins also need Git 2.49 or later, `jq` and npm. Omnisearch needs pnpm.
 
 ```sh
 bun install.ts trip-map --vault "/path/to/My Vault" --dry-run   # print the steps
@@ -90,3 +95,5 @@ Own work is [MIT](LICENSE). These parts keep their own licence:
 |---|---|
 | `patched/calendar-bases.patch` and its build | [MIT](patched/calendar-bases.LICENSE), © 2025 Edrick Leong |
 | `patched/dynamic-views.patch` and its build | [GPL-3.0](patched/dynamic-views.LICENSE) |
+| `patched/omnisearch.patch` and its build | [GPL-3.0](patched/omnisearch.LICENSE) |
+| `patched/text-extractor.patch` and its build | [GPL-3.0](patched/text-extractor.LICENSE) |

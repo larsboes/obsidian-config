@@ -1,6 +1,6 @@
-# Patched Bases plugins
+# Patched Obsidian plugins
 
-[build.sh](build.sh) builds two upstream plugins with local changes. Each one is a pinned upstream
+[build.sh](build.sh) builds pinned upstream plugins with local changes. Each one is a pinned upstream
 commit, a patch and the Git tree that the patched source must have. The script clones the upstream
 into a temporary folder and stops if the tree or the licence differs. It needs Git 2.49 or later, `jq`,
 bun and npm.
@@ -15,6 +15,39 @@ Each output folder holds the upstream `LICENSE`.
 
 The `-lb` IDs stop Obsidian from replacing these builds with an upstream release. Both register the
 same view types as upstream. Do not enable the upstream plugin at the same time.
+
+## Local PDF search
+
+Two plugins work together on a Mac. **Text Extractor (local search)** returns the text of PDFs that another program has already read.
+**Omnisearch (local search)** puts that text in its index. Neither one starts text recognition.
+
+- [Omnisearch](https://github.com/scambier/obsidian-omnisearch/tree/1.33.0) by Simon Cambier, [GPL-3.0](omnisearch.LICENSE). The index stays in memory, so each restart builds it again. It leaves out every folder named `Credentials` or `_Credentials`.
+- [Text Extractor](https://github.com/scambier/obsidian-text-extractor/tree/0.7.0) by Simon Cambier, [GPL-3.0](text-extractor.LICENSE). It handles only PDFs. Images, Office files, clipboard commands and the synced cache are removed.
+
+Install each one by name. Disable the upstream Omnisearch and Text Extractor first.
+
+```sh
+bun install.ts text-extractor-lb --vault "/path/to/My Vault"
+bun install.ts omnisearch-lb --vault "/path/to/My Vault"
+```
+
+Write `data.json` in the `text-extractor-lb` folder:
+
+```json
+{ "folders": ["Scans"], "cache": "name-of-the-cache-folder" }
+```
+
+- `folders` are folders in the vault, not patterns. An empty list admits nothing. Ignored paths and symlinks are skipped.
+- `cache` is a folder in `~/Library/Caches`. The other program fills it. It is not part of this repository.
+
+The cache has one folder per PDF, named with 64 hexadecimal digits. Only your user may have access to the folders and files.
+
+| File | Content |
+|---|---|
+| `reading.json` | `source` (file URL) and `pages[]` with `number` and `blocks[]` of `text` or `rows` |
+| `search.json` | `version` 1, `path` (SHA-256 of the full path), `stamp` (inode, size, modification and change time in ns), `reading` (SHA-256 of `reading.json`) and `expires` (Unix time) |
+
+A PDF without a valid entry has no hits. This includes a PDF that changed after it was read. The plugin loads the entries at the start, so reload it after the cache changes.
 
 ## Move to a newer upstream version
 
