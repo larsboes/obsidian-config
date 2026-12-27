@@ -16,35 +16,38 @@ Each output folder holds the upstream `LICENSE`.
 The `-lb` IDs stop Obsidian from replacing these builds with an upstream release. Both register the
 same view types as upstream. Do not enable the upstream plugin at the same time.
 
-## Local PDF search trial
+## Local PDF search
 
-Run [pdf-trial.sh](pdf-trial.sh) on macOS. It creates a new temporary vault containing only synthetic documents.
-The script does not register a vault, grant trust or change the current vault.
-It needs pnpm, ImageMagick, Poppler and the system `cupsfilter` in addition to the build tools above.
+Two plugins work together on a Mac. **Text Extractor (local search)** returns the text of PDFs that another program has already read.
+**Omnisearch (local search)** puts that text in its index. Neither one starts text recognition.
+
+- [Omnisearch](https://github.com/scambier/obsidian-omnisearch/tree/1.33.0) by Simon Cambier, [GPL-3.0](omnisearch.LICENSE). The index stays in memory, so each restart builds it again. It leaves out every folder named `Credentials` or `_Credentials`.
+- [Text Extractor](https://github.com/scambier/obsidian-text-extractor/tree/0.7.0) by Simon Cambier, [GPL-3.0](text-extractor.LICENSE). It handles only PDFs. Images, Office files, clipboard commands and the synced cache are removed.
+
+Install each one by name. Disable the upstream Omnisearch and Text Extractor first.
 
 ```sh
-bash patched/pdf-trial.sh /absolute/path/to/reader-build-directory
+bun install.ts text-extractor-lb --vault "/path/to/My Vault"
+bun install.ts omnisearch-lb --vault "/path/to/My Vault"
 ```
 
-Supply a trusted local `vault-read` executable and its `VaultIntakeKit_VaultIntakeKit.bundle` in that directory.
-The reader runs as a separate process with `--json <absolute PDF path>`.
-It must return `document.pages[]` with physical page numbers and blocks containing text or table rows.
-The helper and bundle are not distributed here.
+Write `data.json` in the `text-extractor-lb` folder:
 
-- [Omnisearch](https://github.com/scambier/obsidian-omnisearch/tree/1.33.0) by Simon Cambier, [GPL-3.0](omnisearch.LICENSE). The trial uses a separate database name and disables the persistent search index. Renames out of scope remove stale hits.
-- [Text Extractor](https://github.com/scambier/obsidian-text-extractor/tree/0.7.0) by Simon Cambier, [GPL-3.0](text-extractor.LICENSE). The trial replaces the desktop entry point with a PDF-only adapter. It preserves the companion API and page markers. It omits image and Office extraction, clipboard commands and the synced extraction cache.
+```json
+{ "folders": ["Scans"], "cache": "name-of-the-cache-folder" }
+```
 
-The trial sets `folders` in `text-extractor-lb/data.json`. These are vault-relative folders, not patterns.
-An empty list admits nothing. The reader skips ignored paths and symlinks.
-One process reads one PDF at a time. Every restart rebuilds the index.
-Only the Mac has the reader. Do not expect OCR hits on mobile.
+- `folders` are folders in the vault, not patterns. An empty list admits nothing. Ignored paths and symlinks are skipped.
+- `cache` is a folder in `~/Library/Caches`. The other program fills it. It is not part of this repository.
 
-Open the printed folder in Obsidian. Never enable the two search builds together.
-Run **Omnisearch (local PDF trial): Vault search** and search for `Nordlicht`.
-Expect the note and three PDFs. Check that the mixed PDF opens on page two.
-Neither mock PDF should appear. Restart the trial and repeat.
-If results are missing, check the plugin IDs and folder list before inspecting extraction failures.
-Close the test vault and remove its temporary directory when finished.
+The cache has one folder per PDF, named with 64 hexadecimal digits. Only your user may have access to the folders and files.
+
+| File | Content |
+|---|---|
+| `reading.json` | `source` (file URL) and `pages[]` with `number` and `blocks[]` of `text` or `rows` |
+| `search.json` | `version` 1, `path` (SHA-256 of the full path), `stamp` (inode, size, modification and change time in ns), `reading` (SHA-256 of `reading.json`) and `expires` (Unix time) |
+
+A PDF without a valid entry has no hits. This includes a PDF that changed after it was read. The plugin loads the entries at the start, so reload it after the cache changes.
 
 ## Move to a newer upstream version
 

@@ -32,7 +32,7 @@ function install(args: string[], helper?: string) {
   const variables: Record<string, string | undefined> = { PATH: process.env.PATH, HOME: process.env.HOME };
   if (helper) variables.PDF_WORKBENCH_HELPER_DIR = helper;
   const run = Bun.spawnSync([process.execPath, join(import.meta.dir, "install.ts"), ...args], { env: variables });
-  return { code: run.exitCode, err: run.stderr.toString() };
+  return { code: run.exitCode, out: run.stdout.toString(), err: run.stderr.toString() };
 }
 
 test("an update keeps settings and replaces only the bundled folder", () => {
@@ -86,4 +86,13 @@ test("a wrong vault or plugin name is refused", () => {
   expect(install(["trip-map", "--vault", folder]).code).toBe(2);
   expect(install(["unknown", "--vault", vaultWith("trip-map").vault]).code).toBe(2);
   expect(readdirSync(folder)).toEqual([]);
+});
+
+test("all leaves out the plugins that need their own setup", () => {
+  const { vault } = vaultWith("trip-map");
+  const all = install(["all", "--vault", vault, "--dry-run"]);
+  expect(all.code).toBe(0);
+  expect(all.out).toContain("dynamic-views-lb");
+  expect(all.out).not.toContain("omnisearch-lb");
+  expect(install(["omnisearch-lb", "--vault", vault, "--dry-run"]).code).toBe(0);
 });

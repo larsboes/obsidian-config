@@ -17,12 +17,12 @@ dynamic-views)
 omnisearch)
     repo=scambier/obsidian-omnisearch
     revision=33cc6250f974ea745933271ba70fe45b72b00615
-    tree=3aa3ca632e5138cd52db780e654b6e646fb4cbef
+    tree=050fa52a019384e1803ae1be003b43b57bd56994
     ;;
 text-extractor)
     repo=scambier/obsidian-text-extractor
     revision=9b4a24d140e99756a636302094e83e7498714c84
-    tree=13ede9616c2eac9e8dba3c8b5b7237b233f00848
+    tree=d59e4bca7f7ec58d4b40c2cfd69c58a461a33b94
     ;;
 *)
     echo "Usage: $0 calendar-bases|dynamic-views|omnisearch|text-extractor" >&2

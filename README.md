@@ -17,14 +17,14 @@ on its own.
 [community-plugins.json](community-plugins.json) lists the plugins I use from Obsidian's community
 directory. Install those in Obsidian.
 
-## Local PDF search trial
+## Local PDF search
 
-[Build the isolated trial](patched/README.md#local-pdf-search-trial) to test Omnisearch with a local macOS PDF reader.
-The pair is experimental. It is not part of `install.ts all`.
+[Two patched plugins](patched/README.md#local-pdf-search) let Omnisearch find text in PDFs that a separate macOS program has already read.
+The pair is experimental. `install.ts all` leaves it out.
 
 ## Build and install
 
-You need [bun](https://bun.sh). The patched plugins also need Git 2.49 or later, `jq` and npm.
+You need [bun](https://bun.sh). The patched plugins also need Git 2.49 or later, `jq` and npm. Omnisearch needs pnpm.
 
 ```sh
 bun install.ts trip-map --vault "/path/to/My Vault" --dry-run   # print the steps

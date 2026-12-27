@@ -15,13 +15,16 @@ type Plugin = {
   replace?: string[];
   /** Environment variable that names a folder whose content is copied too. */
   extraDirEnv?: string;
+  /** `all` leaves it out: it needs its own setup, or it replaces another plugin. */
+  onlyByName?: boolean;
 };
 
 const root = import.meta.dir;
 const own = ["dist/main.js", "manifest.json", "styles.css"];
 const patched = (name: string): Plugin => ({
   dir: "patched", build: ["bash", "build.sh", name],
-  files: ["main.js", "manifest.json", "styles.css", "LICENSE"].map(file => `build/${name}-lb/${file}`),
+  files: ["main.js", "manifest.json", "LICENSE", ...(name === "text-extractor" ? [] : ["styles.css"])]
+    .map(file => `build/${name}-lb/${file}`),
 });
 const plugins: Record<string, Plugin> = {
   "trip-map": { dir: "plugins/trip-map", build: ["bun", "run", "build"], files: own },
@@ -37,6 +40,8 @@ const plugins: Record<string, Plugin> = {
   interactive: { dir: "plugins/interactive", build: ["bun", "run", "build"], files: own },
   "calendar-bases-lb": patched("calendar-bases"),
   "dynamic-views-lb": patched("dynamic-views"),
+  "text-extractor-lb": { ...patched("text-extractor"), onlyByName: true },
+  "omnisearch-lb": { ...patched("omnisearch"), onlyByName: true },
 };
 
 const usage = `Usage: bun install.ts <plugin>|all [--vault <absolute path>] [--dry-run]
@@ -44,7 +49,8 @@ const usage = `Usage: bun install.ts <plugin>|all [--vault <absolute path>] [--d
 The vault comes from --vault or OBSIDIAN_VAULT. There is no default.
 --dry-run prints the steps. It builds nothing and writes nothing.
 
-Plugins: ${Object.keys(plugins).join(", ")}`;
+Plugins: ${Object.keys(plugins).join(", ")}
+"all" leaves out: ${Object.keys(plugins).filter(id => plugins[id].onlyByName).join(", ")}`;
 
 function fail(message: string): never {
   console.error(message);
@@ -124,7 +130,7 @@ function install(id: string, plugin: Plugin): string {
   return label;
 }
 
-const ids = name === "all" ? Object.keys(plugins) : [name];
+const ids = name === "all" ? Object.keys(plugins).filter(id => !plugins[id].onlyByName) : [name];
 const installed: string[] = [];
 try {
   for (const id of ids) installed.push(install(id, plugins[id]));
