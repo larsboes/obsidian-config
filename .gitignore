@@ -3,4 +3,3 @@ node_modules/
 dist/
 __pycache__/
 /patched/build/
-/skills/official/

@@ -65,12 +65,13 @@ Own skills:
 | [obsidian-canvas](skills/obsidian-canvas/SKILL.md) | Lay out canvas files so that no card clips. Adds measuring to the official `json-canvas` |
 | [interactive-figures](skills/interactive-figures/SKILL.md) | Build a standalone figure whose controls and drawing share one model |
 
-Official skills come unchanged from [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills)
-(MIT). They are not copied into this repository. Fetch the reviewed version into `skills/official/`:
+The official skills come from [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) (MIT).
+They are not part of this repository. Install and update them with the GitHub CLI:
 
 ```sh
-skills/official.sh          # install, or confirm the pinned version
-skills/official.sh --diff   # show what changed upstream since then
+gh skill install kepano/obsidian-skills --all --agent claude-code --scope user
+gh skill install kepano/obsidian-skills --all --agent codex --scope user   # ~/.agents/skills
+gh skill update --dry-run                                                  # list updates, change nothing
 ```
 
 | Skill | Purpose | Command it needs |
