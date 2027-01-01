@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { DEFAULT_LAYOUT, loadLayout, vaultLayout } from '../src/layout';
+import { DEFAULT_LAYOUT, isKnowledgePath, isSourcePath, loadLayout, vaultLayout } from '../src/layout';
 
 test('layout is vault-scoped and rejects traversal, overlap and misplaced logs', async () => {
   let value: unknown = { learning: 'Study', knowledge: 'Ideas', resources: 'Sources', log: 'Study/Log.md' };
@@ -16,4 +16,17 @@ test('layout is vault-scoped and rejects traversal, overlap and misplaced logs',
     expect(vaultLayout(app).knowledge).toBe('Ideas');
   }
   expect(vaultLayout({} as any)).toEqual(DEFAULT_LAYOUT);
+});
+
+test('other source folders count as sources, and course material does not count as knowledge', async () => {
+  let value: unknown = { ...DEFAULT_LAYOUT, sources: ['Library'], material: ['Knowledge/Coursework'] };
+  const app = { vault: { adapter: { exists: async () => true, read: async () => JSON.stringify(value) } } } as any;
+  const layout = await loadLayout(app);
+  expect(['Library/A.md', 'Resources/A.md', 'Library.md', 'Knowledge/A.md'].map((p) => isSourcePath(layout, p))).toEqual([true, true, false, false]);
+  expect(['Knowledge/A.md', 'Knowledge/Coursework/A.md', 'Library/A.md'].map((p) => isKnowledgePath(layout, p))).toEqual([true, false, false]);
+  expect(isKnowledgePath(DEFAULT_LAYOUT, 'Knowledge/Coursework/A.md')).toBe(true);
+  for (const invalid of [{ sources: 'Library' }, { sources: ['../Private'] }, { sources: ['Knowledge/Books'] }, { material: ['Library'] }]) {
+    value = { ...DEFAULT_LAYOUT, ...invalid };
+    await expect(loadLayout(app)).rejects.toThrow();
+  }
 });

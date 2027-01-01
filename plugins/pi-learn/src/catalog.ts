@@ -1,5 +1,5 @@
 import type { App, TFile } from 'obsidian';
-import { vaultLayout } from './layout';
+import { isKnowledgePath, isSourcePath, vaultLayout } from './layout';
 
 /** Vault content eligible for learning, excluding hidden folders and reference material. */
 export function isLearningPath(app: App, file: TFile): boolean {
@@ -13,7 +13,7 @@ export function learningPaths(app: App): TFile[] {
 
 export function isLearningNote(app: App, file: TFile): boolean {
   const type = app.metadataCache.getFileCache(file)?.frontmatter?.type;
-  return file.path.startsWith(`${vaultLayout(app).knowledge}/`) &&
+  return isKnowledgePath(vaultLayout(app), file.path) &&
     (type === 'note' || type === 'concept' || type === 'claim' || type === 'moc');
 }
 
@@ -21,7 +21,8 @@ export function isLearningNote(app: App, file: TFile): boolean {
 export function isCuratableNote(app: App, file: TFile): boolean {
   const layout = vaultLayout(app);
   return file.extension === 'md' && !file.path.split('/').some((part) => part.startsWith('.')) &&
-    [layout.learning, layout.knowledge, layout.resources].some((folder) => file.path.startsWith(`${folder}/`)) &&
+    !(layout.material ?? []).some((folder) => file.path.startsWith(`${folder}/`)) &&
+    (file.path.startsWith(`${layout.learning}/`) || isKnowledgePath(layout, file.path) || isSourcePath(layout, file.path)) &&
     file.path !== layout.log && app.metadataCache.getFileCache(file)?.frontmatter?.type !== 'system';
 }
 

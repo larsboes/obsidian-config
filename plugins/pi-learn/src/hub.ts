@@ -1,7 +1,7 @@
 import { Component, MarkdownRenderChild, MarkdownRenderer, TFile } from 'obsidian';
 import type PiLearnPlugin from './main';
 import { learningPaths } from './catalog';
-import { vaultLayout } from './layout';
+import { isKnowledgePath, isSourcePath, vaultLayout } from './layout';
 import { parsePath, progress, resumePoint, type Kind } from './path';
 
 export interface DueClaim {
@@ -77,7 +77,7 @@ export class LearningHub extends MarkdownRenderChild {
         p === layout.log ||
         p.startsWith(`${layout.learning}/`) ||
         p.startsWith(`${layout.knowledge}/`) ||
-        p.startsWith(`${layout.resources}/`);
+        isSourcePath(layout, p);
       return (path ? matches(path) : true) || (oldPath ? matches(oldPath) : false);
     };
     const refresh = (file?: unknown, oldPath?: string) => {
@@ -121,7 +121,7 @@ export class LearningHub extends MarkdownRenderChild {
         catch (error) { return { file, path: null, error: (error as Error).message }; }
       }));
       const layout = vaultLayout(app);
-      const notes = app.vault.getMarkdownFiles().filter((f) => f.path.startsWith(`${layout.knowledge}/`));
+      const notes = app.vault.getMarkdownFiles().filter((f) => isKnowledgePath(layout, f.path));
       const concepts = notes.filter((f) => ['note', 'concept'].includes(app.metadataCache.getFileCache(f)?.frontmatter?.type));
       const claims = notes.filter((f) => app.metadataCache.getFileCache(f)?.frontmatter?.type === 'claim').sort((a, b) => a.path.localeCompare(b.path));
       const log = app.vault.getAbstractFileByPath(layout.log);
@@ -230,7 +230,7 @@ export class LearningHub extends MarkdownRenderChild {
 
       for (const [label, files] of [
         ['Reusable knowledge', notes.filter((f) => app.metadataCache.getFileCache(f)?.frontmatter?.type !== 'claim')],
-        ['Supporting resources', app.vault.getMarkdownFiles().filter((f) => f.path.startsWith(`${layout.resources}/`))],
+        ['Supporting resources', app.vault.getMarkdownFiles().filter((f) => isSourcePath(layout, f.path))],
       ] as const) {
         const section = el.createEl('details', { cls: 'learn-hub-section' });
         section.createEl('summary', { text: `${label} · ${files.length}` });
