@@ -1,6 +1,6 @@
 import { App, Component, MarkdownRenderer, Modal, Notice, Platform, TFile } from 'obsidian';
 import type PiLearnPlugin from './main';
-import { vaultLayout } from './layout';
+import { isKnowledgePath, vaultLayout } from './layout';
 import { rankDueClaims, type DueClaim } from './hub';
 
 function todayIso(): string {
@@ -36,7 +36,7 @@ export class QuickReviewModal extends Modal {
     const layout = vaultLayout(this.app);
     const claims = this.app.vault
       .getMarkdownFiles()
-      .filter((f) => f.path.startsWith(`${layout.knowledge}/`) && this.app.metadataCache.getFileCache(f)?.frontmatter?.type === 'claim')
+      .filter((f) => isKnowledgePath(layout, f.path) && this.app.metadataCache.getFileCache(f)?.frontmatter?.type === 'claim')
       .sort((a, b) => a.path.localeCompare(b.path));
 
     const logFile = this.app.vault.getAbstractFileByPath(layout.log);

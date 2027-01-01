@@ -14,6 +14,7 @@ assuming one.
 
 Read `$VAULT/Resources/Vault Layout.json` when present. Its `learning`, `knowledge`, `resources`
 and `log` paths own placement for this vault; substitute them for the default paths below.
+`sources` lists more folders with source notes. `material` lists raw course material inside Knowledge: read it as a source, not as a knowledge note.
 Use the contract's concept type (`concept` when specified); existing `type: note` concepts remain reusable.
 The contract owns the role boundaries. Learning holds plans and exercises; Knowledge holds
 reusable concepts and claims, including checked source-derived synthesis; Resources holds

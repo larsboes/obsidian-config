@@ -17,6 +17,7 @@ export function organizationIssues(app: App): PlacementIssue[] {
       : ['reference', 'system'].includes(type) ? layout.resources : null;
     // Check notes inside Learning and Knowledge, plus learning paths anywhere. Other typed notes follow their own folder's rules.
     const inScope = [layout.learning, layout.knowledge].some((folder) => file.path.startsWith(`${folder}/`));
+    if ((layout.material ?? []).some((folder) => file.path.startsWith(`${folder}/`))) continue;
     if (!inScope && !isLearningPath(app, file)) continue;
     if (root && !file.path.startsWith(`${root}/`)) {
       const destination = `${root}/${file.name}`;

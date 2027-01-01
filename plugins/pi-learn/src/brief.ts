@@ -1,5 +1,5 @@
 import { TFile, type App } from 'obsidian';
-import { vaultLayout } from './layout';
+import { isKnowledgePath, vaultLayout } from './layout';
 import { rankDueClaims } from './hub';
 
 /**
@@ -19,7 +19,7 @@ export async function buildCalibrationBrief(
 
   const allClaims = app.vault
     .getMarkdownFiles()
-    .filter((f) => f.path.startsWith(`${layout.knowledge}/`) && app.metadataCache.getFileCache(f)?.frontmatter?.type === 'claim');
+    .filter((f) => isKnowledgePath(layout, f.path) && app.metadataCache.getFileCache(f)?.frontmatter?.type === 'claim');
 
   // Scope claims to the active path/focus when available; otherwise fall back to all claims.
   const links = app.metadataCache.resolvedLinks;

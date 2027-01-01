@@ -122,6 +122,8 @@ and `log` paths for the plugin and skills. Without it, the defaults are `Learnin
 Learning may be the same folder as Knowledge or a folder inside it. Knowledge must not sit
 inside Learning. The log must be
 inside the learning folder. The plugin reads the layout at startup and before review.
+Two optional lists refine it. `sources` names more folders with source notes, such as `Library`. `material` names folders inside
+Knowledge with raw material, such as course files, which the plugin does not count, curate or check as knowledge notes.
 
 **Pi Learn: Check vault structure** checks the notes in the Learning and Knowledge folders and every
 learning path. It previews misplaced typed notes, missing required metadata and unresolved wikilinks.
